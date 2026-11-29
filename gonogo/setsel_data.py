@@ -7,8 +7,9 @@
         training problems still duplicate evaluation problems; train-sets drops them (see below).
   python setsel_data.py train-sets --graded out/setsel/graded_train_qwen3-4b.jsonl --out out/setsel/train_sets.jsonl \\
         --holdout-out out/setsel/eval_sets_heldout-qwen3-4b.jsonl
-        Training sets: for every problem with at least one correct and one wrong valid candidate, up to --per
-        sets of each size in --sizes (default 4 and 8), each containing at least one correct and one wrong candidate.
+        Training sets: for every problem with at least one correct and one wrong valid candidate, up to --per-size
+        sets of each size (default 6 of size 4, 2 of size 8; with 8 valid candidates there is only one 8-subset), each
+        containing at least one correct and one wrong candidate. Held-out evaluation sets: --holdout-per (2) per size.
         --holdout (default 0.15) of the problems, chosen by a hash of the problem id, are kept out of training and
         give a second in-distribution evaluation pool. Problems whose text duplicates an evaluation problem
         (--exclude, default data/problems.json: MATH500, AIME, HMMT) are dropped from both pools: exact match of the
@@ -108,11 +109,12 @@ def draw_sets(graded, sizes, per, tag, sources=None):
             continue
         rng = random.Random(zlib.crc32(f"{tag}|{pid}".encode()))
         for N in sizes:
+            want = per.get(N, 0) if isinstance(per, dict) else per
             if len(cands) < N:
                 continue
             seen = set()
-            for j in range(per * 4):
-                if len([s for s in sets if s["pid"] == pid and s["N"] == N]) >= per:
+            for j in range(want * 4):
+                if len([s for s in sets if s["pid"] == pid and s["N"] == N]) >= want:
                     break
                 pick = rng.sample(cands, N)
                 ks = tuple(sorted(c["k"] for c in pick))
@@ -136,7 +138,9 @@ def main():
     t.add_argument("--graded", required=True)
     t.add_argument("--out", required=True)
     t.add_argument("--sizes", default="4,8")
-    t.add_argument("--per", type=int, default=2)
+    t.add_argument("--per-size", default="4:6,8:2",
+                   help="training sets per problem and size (a problem with 8 valid candidates has one 8-subset)")
+    t.add_argument("--holdout-per", type=int, default=2, help="held-out evaluation sets per problem and size")
     t.add_argument("--holdout", type=float, default=0.15, help="share of problems kept out of training (by pid hash)")
     t.add_argument("--holdout-out", help="evaluation sets drawn from the held-out problems")
     t.add_argument("--problems", default=str(HERE / "data" / "math_train.json"), help="texts of the training problems")
@@ -167,9 +171,10 @@ def main():
               f"{len(test_probs)} evaluation problems ({sum(h == 'exact' for h, _ in hits.values())} exact); "
               f"dropped, {n0} -> {len({r['pid'] for r in graded})} problems with candidates")
         held = lambda pid: zlib.crc32(pid.encode()) % 1000 < 1000 * args.holdout   # fixed before any training
-        sets = draw_sets([r for r in graded if not held(r["pid"])], sizes, args.per, "train")
+        per_size = {int(a): int(b) for a, b in (x.split(":") for x in args.per_size.split(","))}
+        sets = draw_sets([r for r in graded if not held(r["pid"])], sizes, per_size, "train")
         if args.holdout_out:
-            ev = draw_sets([r for r in graded if held(r["pid"])], sizes, args.per, "eval")
+            ev = draw_sets([r for r in graded if held(r["pid"])], sizes, args.holdout_per, "eval")
             Path(args.holdout_out).parent.mkdir(parents=True, exist_ok=True)
             dump_jsonl(ev, args.holdout_out)
             print(f"held out {len({s['pid'] for s in ev})} problems: {len(ev)} evaluation sets -> {args.holdout_out}")
