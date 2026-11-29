@@ -24,6 +24,8 @@ sees the blocks):
       --out out/setsel/eval_symmetric_qwen3-4b.jsonl
 """
 import argparse
+import contextlib
+import gc
 import json
 import math
 import os
@@ -42,6 +44,17 @@ from e4_run import STATE, block_ids, install_attention, position_ids  # noqa: E4
 ARMS = ("isolated", "symmetric", "interact", "causal")
 SCORE_SUFFIX = "\n\nIs this candidate solution correct? Verdict:"
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+HERE = Path(__file__).resolve().parent
+
+
+def sdpa_guard():
+    """Attention kernels allowed: memory-efficient or flash, never the math fallback, which materialises the full
+    L x L attention matrix per head; an ineligible call then fails loudly instead of silently running slow and large.
+    SETSEL_SDPA=any lifts the restriction."""
+    if os.environ.get("SETSEL_SDPA", "") == "any":
+        return contextlib.nullcontext()
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+    return sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.FLASH_ATTENTION])
 
 
 # ---------------------------------------------------------------------------- layout (pure Python)
@@ -189,6 +202,8 @@ def train(args):
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / args.warmup) * max(0.0, 1 - s / max(1, steps)))
     log, t0, step, run = [], time.time(), 0, []
+    guard = contextlib.ExitStack()
+    guard.enter_context(sdpa_guard())       # global backend flags: also hold in the backward and recompute passes
     opt.zero_grad()
     for ep in range(args.epochs):
         for i, s in enumerate(sets):
@@ -213,6 +228,7 @@ def train(args):
                     print(f"[{args.arm}] step {step}/{steps} loss {l:.3f} train-acc {a:.3f} {time.time() - t0:.0f}s",
                           flush=True)
                     run = []
+    guard.close()
     sel.save(args.out)
     Path(args.out, "train_log.json").write_text(json.dumps(dict(args=vars(args), log=log), indent=1), encoding="utf-8")
     print(f"saved {args.out}")
@@ -226,7 +242,7 @@ def evaluate(args):
     sel = SetSelector(args.backbone, ckpt=args.ckpt)
     n_orders = args.orders if args.arm == "causal" else 1
     rows, t0 = [], time.time()
-    with torch.no_grad():
+    with torch.no_grad(), sdpa_guard():
         for i, s in enumerate(sets):
             rng = random.Random(zlib.crc32(s["set_id"].encode()))
             per_order = []
@@ -248,14 +264,40 @@ def evaluate(args):
     print(f"wrote {len(rows)} -> {args.out}")
 
 
+def longest_set(tok, sets, texts, N, max_block):
+    """The N-candidate set with the most block tokens (exact: blocks are capped at max_block, plus the suffix)."""
+    suffix = len(tok.encode(SCORE_SUFFIX, add_special_tokens=False))
+    cache = {}
+
+    def blen(pid, k):
+        if (pid, k) not in cache:
+            n = len(tok.encode("Candidate solution:\n" + texts[pid, k].strip(), add_special_tokens=False))
+            cache[pid, k] = min(n, max_block) + suffix
+        return cache[pid, k]
+    cand = [s for s in sets if s["N"] == N]
+    lens = np.array([sum(blen(s["pid"], k) for k in s["ks"]) for s in cand])
+    return cand[int(lens.argmax())], lens
+
+
+def load_pool(sets_path, graded_path, problem_paths):
+    a = argparse.Namespace(sets=str(sets_path), graded=str(graded_path), problems=",".join(map(str, problem_paths)))
+    return load_data(a)
+
+
 def selftest(args):
-    """Order-invariant arms: reversing the blocks must permute the scores; causal: explicit mask = stock forward."""
+    """Order-invariant arms: reversing the blocks must permute the scores; causal: explicit mask = stock forward.
+    Then, with the efficient attention kernel only: forward + backward on the longest N=8 training set (training
+    configuration: bf16, gradient checkpointing) and forward on the longest N=16 evaluation set, with peak memory."""
     torch = __import__("torch")
     sets, texts, probs = load_data(args)
     s = next(x for x in sets if x["N"] == 4)
     sel = SetSelector(args.backbone, dtype_name="float32")
     sel.model.eval()
     ok = True
+    total = torch.cuda.get_device_properties(0).total_memory / 2**30
+    print(f"torch {torch.__version__}, GPU {torch.cuda.get_device_name(0)} {total:.0f} GiB; attention kernels: "
+          + ("any (SETSEL_SDPA=any)" if os.environ.get("SETSEL_SDPA") == "any" else "efficient / flash only"))
+    # exactness checks in fp32, any kernel (the unmasked stock pass uses GQA, which the efficient kernel may lack)
     with torch.no_grad():
         order = list(range(s["N"]))
         rev = order[::-1]
@@ -278,17 +320,71 @@ def selftest(args):
         d = float(np.abs(a - b).max())
         print(f"[causal] explicit mask vs stock forward: max |diff| {d:.2e}  (must be ~0)")
         ok &= d < 1e-3
-    # one training step runs (gradients reach LoRA and head with the mask installed)
+    del sel
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    # training configuration on the longest N=8 training set: forward + backward, peak memory, gradients reach LoRA
     sel2 = SetSelector(args.backbone, train=True)
-    ids, bounds, score = encode_set(sel2.tok, probs[s["pid"]], set_texts(s, texts, list(range(s["N"]))), args.max_block)
-    logits = sel2.forward(ids, bounds, score, "symmetric")
-    cor = torch.tensor(s["cor"], device=sel2.device)
-    loss = torch.logsumexp(logits, 0) - torch.logsumexp(logits[cor], 0)
-    loss.backward()
-    sel2.clear()
-    g = sum(float(p.grad.abs().sum()) for p in sel2.model.parameters() if p.grad is not None)
-    print(f"training step: loss {float(loss):.3f}, |grad| on LoRA {g:.3e}")
-    ok &= g > 0
+    if Path(args.train_sets).exists():
+        tsets, ttexts, tprobs = load_pool(args.train_sets, args.train_graded, [args.train_problems])
+        src = "training"
+    else:
+        tsets, ttexts, tprobs, src = sets, texts, probs, "evaluation (no training sets yet)"
+    s8, lens8 = longest_set(sel2.tok, tsets, ttexts, 8, args.max_block)
+    print(f"N=8 {src} sets: {len(lens8)}, block tokens median {np.median(lens8):.0f}, "
+          f"p99 {np.percentile(lens8, 99):.0f}, max {lens8.max()}")
+    ids, bounds, score = encode_set(sel2.tok, tprobs[s8["pid"]], set_texts(s8, ttexts, list(range(8))), args.max_block)
+    try:
+        torch.cuda.reset_peak_memory_stats()
+        t = time.time()
+        with sdpa_guard():
+            logits = sel2.forward(ids, bounds, score, "symmetric")
+            cor = torch.tensor(s8["cor"], device=sel2.device)
+            loss = torch.logsumexp(logits, 0) - torch.logsumexp(logits[cor], 0)
+            loss.backward()
+        sel2.clear()
+        torch.cuda.synchronize()
+        peak = torch.cuda.max_memory_allocated() / 2**30
+        g = sum(float(p.grad.abs().sum()) for p in sel2.model.parameters() if p.grad is not None)
+        print(f"[train] longest N=8 set {s8['set_id']}: {len(ids)} tokens, symmetric forward+backward "
+              f"{time.time() - t:.1f}s, peak {peak:.1f} of {total:.0f} GiB; loss {float(loss):.3f}, "
+              f"|grad| on LoRA {g:.3e}")
+        ok &= g > 0 and peak < 0.85 * total
+    except Exception as e:            # no eligible kernel, or out of memory
+        sel2.clear()
+        print(f"[train] longest N=8 set {s8['set_id']}: {len(ids)} tokens FAILED: {type(e).__name__}: {e}")
+        ok = False
+    sel2.model.zero_grad(set_to_none=True)
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    # evaluation configuration on the longest N=16 set of each MATH500 pool: forward only, peak memory
+    sel2.model.eval()
+    pools = [(args.sets, args.graded)] + [p.split(":") for p in args.extra_eval.split(",") if p]
+    for sp, gp in pools:
+        if not (Path(sp).exists() and Path(gp).exists()):
+            print(f"[eval] {sp}: not found, skipped")
+            continue
+        esets, etexts, eprobs = load_pool(sp, gp, [args.problems])
+        s16, lens16 = longest_set(sel2.tok, esets, etexts, 16, args.max_block)
+        ids, bounds, score = encode_set(sel2.tok, eprobs[s16["pid"]], set_texts(s16, etexts, list(range(16))),
+                                        args.max_block)
+        try:
+            torch.cuda.reset_peak_memory_stats()
+            t = time.time()
+            with torch.no_grad(), sdpa_guard():
+                sel2.forward(ids, bounds, score, "symmetric")
+            sel2.clear()
+            torch.cuda.synchronize()
+            peak = torch.cuda.max_memory_allocated() / 2**30
+            print(f"[eval] {Path(sp).name}: {len(lens16)} N=16 sets, block tokens max {lens16.max()}; longest "
+                  f"{s16['set_id']} {len(ids)} tokens forward {time.time() - t:.1f}s, peak {peak:.1f} GiB")
+            ok &= peak < 0.85 * total
+        except Exception as e:
+            sel2.clear()
+            print(f"[eval] {Path(sp).name}: longest N=16 set {len(ids)} tokens FAILED: {type(e).__name__}: {e}")
+            ok = False
     print("SELFTEST", "PASS" if ok else "FAIL")
     if not ok:
         raise SystemExit(1)
@@ -321,7 +417,13 @@ def main():
     e.add_argument("--out", required=True)
     e.add_argument("--orders", type=int, default=3, help="causal arm: random orders averaged")
     e.add_argument("--limit", type=int, default=0)
-    sub.add_parser("selftest", parents=[common_args])
+    st = sub.add_parser("selftest", parents=[common_args])
+    st.add_argument("--train-sets", default=str(HERE / "out" / "setsel" / "train_sets.jsonl"))
+    st.add_argument("--train-graded", default=str(HERE / "out" / "setsel" / "graded_train_qwen3-4b.jsonl"))
+    st.add_argument("--train-problems", default=str(HERE / "data" / "math_train.json"))
+    st.add_argument("--extra-eval", default=f"{HERE / 'out' / 'setsel' / 'eval_sets_qwen3-8b.jsonl'}:"
+                                            f"{HERE / 'out' / 'graded_qwen3-8b.jsonl'}",
+                    help="more sets:graded pairs whose longest N=16 set is checked")
     args = ap.parse_args()
     {"train": train, "eval": evaluate, "selftest": selftest}[args.cmd](args)
 

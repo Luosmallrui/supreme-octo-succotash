@@ -3,14 +3,17 @@
   python setsel_data.py problems --out data/math_train.json [--from-dir /path/to/MATH/train] [--levels 3,4,5]
         MATH training problems with the final answer from the last \\boxed{} of the reference solution. Loads the
         Hugging Face dataset EleutherAI/hendrycks_math (7 subject configs, split "train") unless --from-dir points to
-        the original MATH release (train/<subject>/<id>.json). MATH500 is drawn from the MATH test split, so these
-        problems do not overlap with the evaluation problems.
+        the original MATH release (train/<subject>/<id>.json). MATH500 is drawn from the MATH test split, but a few
+        training problems still duplicate evaluation problems; train-sets drops them (see below).
   python setsel_data.py train-sets --graded out/setsel/graded_train_qwen3-4b.jsonl --out out/setsel/train_sets.jsonl \\
         --holdout-out out/setsel/eval_sets_heldout-qwen3-4b.jsonl
         Training sets: for every problem with at least one correct and one wrong valid candidate, up to --per
         sets of each size in --sizes (default 4 and 8), each containing at least one correct and one wrong candidate.
         --holdout (default 0.15) of the problems, chosen by a hash of the problem id, are kept out of training and
-        give a second in-distribution evaluation pool.
+        give a second in-distribution evaluation pool. Problems whose text duplicates an evaluation problem
+        (--exclude, default data/problems.json: MATH500, AIME, HMMT) are dropped from both pools: exact match of the
+        normalized text (lower case, letters and digits only), or any shared --window-character (default 60)
+        stretch of it. The dropped ids and their matches are written next to --out (.excluded.json).
   python setsel_data.py eval-sets --graded out/graded_qwen3-4b.jsonl --out out/setsel/eval_sets_qwen3-4b.jsonl
         Evaluation sets on MATH500 from the existing graded candidates, --per sets per problem and size
         (default N = 4, 8, 16), same composition rule.
@@ -20,6 +23,7 @@ A valid candidate finished and has a final \\boxed{} answer ("pred" is not None)
 import argparse
 import json
 import random
+import re
 import zlib
 from collections import defaultdict
 from pathlib import Path
@@ -58,6 +62,35 @@ def problems(args):
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print(f"{len(out)} problems ({args.levels}) -> {args.out}")
+
+
+def norm_text(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def contaminated(train_probs, test_probs, k=60):
+    """{train pid: (how, test pid)} for train problems whose normalized text equals a test problem's, shares a
+    k-character stretch with one, or contains a whole (shorter than k) test problem."""
+    exact, windows, short = {}, {}, []
+    for p in test_probs:
+        t = norm_text(p["problem"])
+        exact.setdefault(t, p["pid"])
+        if len(t) < k:
+            short.append((t, p["pid"]))
+        for i in range(len(t) - k + 1):
+            windows.setdefault(t[i:i + k], p["pid"])
+    hits = {}
+    for p in train_probs:
+        t = norm_text(p["problem"])
+        if t in exact:
+            hits[p["pid"]] = ("exact", exact[t])
+            continue
+        w = next((windows[t[i:i + k]] for i in range(len(t) - k + 1) if t[i:i + k] in windows), None)
+        if w is None:
+            w = next((q for s, q in short if s and s in t), None)
+        if w is not None:
+            hits[p["pid"]] = (f"shared {k}-char window", w)
+    return hits
 
 
 def draw_sets(graded, sizes, per, tag, sources=None):
@@ -106,6 +139,10 @@ def main():
     t.add_argument("--per", type=int, default=2)
     t.add_argument("--holdout", type=float, default=0.15, help="share of problems kept out of training (by pid hash)")
     t.add_argument("--holdout-out", help="evaluation sets drawn from the held-out problems")
+    t.add_argument("--problems", default=str(HERE / "data" / "math_train.json"), help="texts of the training problems")
+    t.add_argument("--exclude", default=str(HERE / "data" / "problems.json"),
+                   help="evaluation problems; training problems that duplicate any of them are dropped")
+    t.add_argument("--window", type=int, default=60)
     e = sub.add_parser("eval-sets")
     e.add_argument("--graded", required=True)
     e.add_argument("--out", required=True)
@@ -117,6 +154,18 @@ def main():
     graded = load_jsonl(args.graded)
     sizes = [int(x) for x in args.sizes.split(",")]
     if args.cmd == "train-sets":
+        train_probs = json.loads(Path(args.problems).read_text(encoding="utf-8"))
+        test_probs = json.loads(Path(args.exclude).read_text(encoding="utf-8"))
+        hits = contaminated(train_probs, test_probs, args.window)
+        n0 = len({r["pid"] for r in graded})
+        graded = [r for r in graded if r["pid"] not in hits]
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out + ".excluded.json").write_text(json.dumps(
+            dict(exclude=args.exclude, window=args.window, n_test=len(test_probs),
+                 dropped={p: dict(how=h, test=q) for p, (h, q) in sorted(hits.items())}), indent=1), encoding="utf-8")
+        print(f"contamination: {len(hits)} of {len(train_probs)} training problems duplicate one of "
+              f"{len(test_probs)} evaluation problems ({sum(h == 'exact' for h, _ in hits.values())} exact); "
+              f"dropped, {n0} -> {len({r['pid'] for r in graded})} problems with candidates")
         held = lambda pid: zlib.crc32(pid.encode()) % 1000 < 1000 * args.holdout   # fixed before any training
         sets = draw_sets([r for r in graded if not held(r["pid"])], sizes, args.per, "train")
         if args.holdout_out:
