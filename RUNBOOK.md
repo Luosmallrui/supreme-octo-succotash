@@ -235,6 +235,27 @@ git pull --rebase origin main
 git push origin main
 ```
 
+## Queue 20: set-selector pilot (route 1 go/no-go)
+
+Does attention between candidates help a trained, order-invariant selector? Four arms on a Qwen3-4B backbone with LoRA and one score head per candidate (no printed labels) differ only in how candidate blocks see each other: isolated (pointwise), symmetric (bidirectional between candidates, shared positions), interact (only score tokens see each other) and causal (shuffled training). Plan and the single registered gate are in `gonogo/out/setsel/pilot_plan.md`. The queue builds MATH-train problems (Hugging Face `EleutherAI/hendrycks_math`, or set `MATH_DIR` to the original MATH `train/` folder), samples 8 Qwen3-4B candidates for 3,000 problems, builds the sets, runs a GPU self-test (it stops if the order-invariant arms are not exactly equivariant), trains and evaluates every arm, and writes `gonogo/out/setsel/report_pilot.md`. Needs `peft` in the vLLM environment. About 6-10 hours on one A800.
+
+```bash
+cd ~/supreme-octo-succotash && git pull --ff-only origin main
+cd gonogo
+tmux new-session -d -s attention_q20 'bash run_queue20.sh >>logs/queue20.log 2>&1'
+```
+
+It reports `QUEUE20_DONE`. Then commit the report, logs, evaluation scores and training logs (not the checkpoints):
+
+```bash
+cd ~/supreme-octo-succotash
+git add gonogo/out/setsel/report_pilot.md gonogo/out/setsel/eval_*.jsonl gonogo/out/setsel/*sets*.jsonl \
+    gonogo/out/setsel/ckpt/*/train_log.json gonogo/logs/queue20.log gonogo/logs/setsel_*.log gonogo/data/math_train.json
+git commit -m 'Add set-selector pilot results (queue 20)'
+git pull --rebase origin main
+git push origin main
+```
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.
