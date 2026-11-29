@@ -258,6 +258,27 @@ git pull --rebase origin main
 git push origin main
 ```
 
+## Queue 21: late-interaction pilot
+
+Plan and gate: `gonogo/out/setsel/late_plan.md`. Run it only after the plan's go-ahead. It waits for queue 20's lock and a free GPU, so it can be started while queue 20 is still running. All paths are absolute and the jobs run from `/tmp`: on the NFS home, `os.getcwd()` fails now and then.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q21 "bash $Q/run_queue21.sh >>$Q/logs/queue21.log 2>&1"
+```
+
+It reports `QUEUE21_DONE` and writes `out/setsel/late/report_late.md`. Commit the report, the score files and the training log. Do not commit the feature cache (`feats.npy`, about 0.5 GB):
+
+```bash
+cd /data/home/202412012250/supreme-octo-succotash
+git add gonogo/out/setsel/late/report_late.md gonogo/out/setsel/late/eval_late-*.jsonl \
+    gonogo/out/setsel/late/train_log.json gonogo/out/setsel/late/feats_index.json gonogo/logs/queue21.log \
+    gonogo/logs/setsel_late.log
+git commit -m 'Add late-interaction pilot results (queue 21)'
+git pull --rebase origin main
+git push origin main
+```
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.
