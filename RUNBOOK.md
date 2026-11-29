@@ -251,6 +251,7 @@ It reports `QUEUE20_DONE`. Then commit the report, logs, evaluation scores and t
 cd ~/supreme-octo-succotash
 git add gonogo/out/setsel/report_pilot.md gonogo/out/setsel/eval_*.jsonl gonogo/out/setsel/*sets*.jsonl \
     gonogo/out/setsel/train_sets.jsonl.excluded.json gonogo/out/setsel/ckpt/*/train_log.json \
+    gonogo/out/setsel/run2_small/*.jsonl gonogo/out/setsel/run2_small/ckpt_isolated/train_log.json \
     gonogo/logs/queue20.log gonogo/logs/setsel_*.log gonogo/data/math_train.json
 git commit -m 'Add set-selector pilot results (queue 20)'
 git pull --rebase origin main
