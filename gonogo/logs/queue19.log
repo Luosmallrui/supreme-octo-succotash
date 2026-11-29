@@ -1,0 +1,7 @@
+[2026-11-28T23:28:42+08:00] queue 18 complete; starting queue 19
+[2026-11-28T23:28:42+08:00] SMOKE E1 llama
+Smoke test passed: 16 calls with N >= 16, mean label mass 1.000
+[2026-11-28T23:30:20+08:00] START E1 llama
+Verified 6224/6224 calls (the rest exceed the prompt limit); 443/443 sets with all three random orders; 1 calls with label mass < 0.5
+[2026-11-29T01:32:35+08:00] OK E1 llama
+[2026-11-29T01:32:35+08:00] QUEUE19_DONE
