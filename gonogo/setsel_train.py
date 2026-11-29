@@ -259,8 +259,8 @@ def evaluate(args):
                              cor=s["cor"], key=s["key"]))
             if (i + 1) % 100 == 0:
                 print(f"[{args.arm}] scored {i + 1}/{len(sets)} {time.time() - t0:.0f}s", flush=True)
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    dump_jsonl(rows, os.path.abspath(args.out))
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)   # no abspath: getcwd() can fail on the NFS home
+    dump_jsonl(rows, args.out)
     print(f"wrote {len(rows)} -> {args.out}")
 
 
