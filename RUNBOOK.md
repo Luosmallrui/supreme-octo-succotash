@@ -279,6 +279,37 @@ git pull --rebase origin main
 git push origin main
 ```
 
+## Queue 22: review-readout pilot
+
+Plan and gate: `gonogo/out/setsel/review_plan.md` (registered before any code). Novelty check: `gonogo/out/setsel/review_novelty.md`. Start it only with the user's go-ahead. It waits for a free GPU. All paths are absolute and the jobs run from `/tmp`.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q22 "bash $Q/run_queue22.sh >>$Q/logs/queue22.log 2>&1"
+```
+
+It runs the self-test, then the review arm, then the gate report, then the exploratory review-cons arm and the report again. It ends with `QUEUE22_DONE`, and the report is `out/setsel/review/report_review.md`. The last line of the analysis prints `GATE PASS`, `GATE FAIL` or `GATE EXTEND`.
+
+Only on `GATE EXTEND` (estimate at least +2 but a lower bound at or below 0), run the plan's single extension: seeds 1 and 2 of causal and review, about 9 h. The report then re-tests the gate on seed-averaged logits.
+
+```bash
+tmux new-session -d -s attention_q22x "EXTEND=1 bash $Q/run_queue22.sh >>$Q/logs/queue22.log 2>&1"
+```
+
+Commit the report, the scores, the training logs and the logs. Do not commit the checkpoints:
+
+```bash
+cd /data/home/202412012250/supreme-octo-succotash
+git add gonogo/out/setsel/review/report_review.md gonogo/out/setsel/review/eval_*.jsonl \
+    gonogo/out/setsel/review/ckpt/*/train_log.json gonogo/logs/queue22.log gonogo/logs/setsel_selftest_review.log \
+    gonogo/logs/setsel_train_review*.log gonogo/logs/setsel_eval_review*.log
+git commit -m 'Add review-readout pilot results (queue 22)'
+git pull --rebase origin main
+git push origin main
+```
+
+With the extension, also add `gonogo/logs/setsel_train_causal-s*.log gonogo/logs/setsel_eval_causal-s*.log`.
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.

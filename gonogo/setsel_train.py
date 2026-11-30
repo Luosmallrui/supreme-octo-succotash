@@ -16,6 +16,14 @@ sees the blocks):
   causal     standard causal attention, sequential position ids; trained on shuffled orders, evaluated on --orders
              random orders (scores averaged); the conventional listwise baseline.
 
+Review arms (queue 22, plan out/setsel/review_plan.md): the causal arm's input, token for token, followed by a review
+block with one line per distinct final answer (in order of first appearance), "Final answer: <key>\\nIs this final
+answer correct? Verdict:"; the score is read at the last token of each line, so every score has seen every candidate.
+Stock causal attention (no custom mask), sequential position ids. Each candidate gets its answer line's score.
+  review       one random order per set, the same orders as the causal arm's training.
+  review-cons  two independent orders per set: mean listwise loss plus LAMBDA_CONS x symmetric KL between the two
+               answer distributions (exploratory arm, not part of the gate).
+
   python setsel_train.py selftest --backbone qwen3-4b --sets ... --graded ... --problems ...
   python setsel_train.py train --arm symmetric --backbone qwen3-4b --sets out/setsel/train_sets.jsonl \\
       --graded out/setsel/graded_train_qwen3-4b.jsonl --problems data/math_train.json --out out/setsel/ckpt/symmetric
@@ -41,8 +49,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import MODELS, dump_jsonl, load_jsonl  # noqa: E402
 from e4_run import STATE, block_ids, install_attention, position_ids  # noqa: E402
 
-ARMS = ("isolated", "symmetric", "interact", "causal")
+BLOCK_ARMS = ("isolated", "symmetric", "interact", "causal")       # queue 20: scores at each block's end
+REVIEW_ARMS = ("review", "review-cons")
+ARMS = BLOCK_ARMS + REVIEW_ARMS
+SEQUENTIAL_ARMS = ("causal",) + REVIEW_ARMS      # sequential position ids and several evaluation orders
 SCORE_SUFFIX = "\n\nIs this candidate solution correct? Verdict:"
+REVIEW_HEAD = "\n\nReview. The candidate solutions above reach the following final answers."
+REVIEW_LINE = ("\n\nFinal answer: ", "\nIs this final answer correct? Verdict:")
+MAX_ANSWER_TOKENS = 48
+LAMBDA_CONS = 1.0
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 HERE = Path(__file__).resolve().parent
 
@@ -78,6 +93,38 @@ def encode_set(tok, problem, texts, max_block=1024, head=256):
         bounds.append(len(ids))
         score.append(len(ids) - 1)
     return ids, bounds, score
+
+
+def encode_review(tok, problem, texts, keys, max_block=1024, head=256):
+    """encode_set's tokens for the ordered set, then the review block. keys: final-answer key of each block, in the
+    same order. Returns ids, block bounds, score positions (one per review line) and the line keys."""
+    ids, bounds, _ = encode_set(tok, problem, texts, max_block, head)
+    ids = ids + tok.encode(REVIEW_HEAD, add_special_tokens=False)
+    pre = tok.encode(REVIEW_LINE[0], add_special_tokens=False)
+    post = tok.encode(REVIEW_LINE[1], add_special_tokens=False)
+    gap = tok.encode(" [...]", add_special_tokens=False)
+    lines, score = [], []
+    for k in keys:
+        if k in lines:
+            continue
+        lines.append(k)
+        a = tok.encode(k, add_special_tokens=False)
+        if len(a) > MAX_ANSWER_TOKENS:
+            a = a[:MAX_ANSWER_TOKENS] + gap
+        ids = ids + pre + a + post
+        score.append(len(ids) - 1)
+    return ids, bounds, score, lines
+
+
+def listwise_loss(torch, logits, cor):
+    """Multiple-positive marginal likelihood: logsumexp over all minus logsumexp over the correct entries."""
+    return torch.logsumexp(logits, 0) - torch.logsumexp(logits[cor], 0)
+
+
+def sym_kl(torch, za, zb):
+    """Symmetric KL between the softmax distributions of two aligned logit vectors (mean of both directions)."""
+    la, lb = torch.log_softmax(za, 0), torch.log_softmax(zb, 0)
+    return 0.5 * ((la.exp() * (la - lb)).sum() + (lb.exp() * (lb - la)).sum())
 
 
 def allowed_arm(bq, bk, qi, ki, arm, sq, sk):
@@ -146,13 +193,17 @@ class SetSelector:
     def inner(self):
         return self.model.get_base_model().model   # decoder stack (Qwen3Model / LlamaModel), final norm applied
 
-    def forward(self, ids, bounds, score, arm, stock=False):
-        """Logits for the N candidates. The custom mask is left installed (call clear() after backward)."""
+    def forward(self, ids, bounds, score, arm, stock=None):
+        """Logits at the score positions. The custom mask is left installed (call clear() after backward).
+        Review arms run the stock causal forward (no mask) unless stock=False asks for the explicit causal mask."""
         torch = self.torch
         L = len(ids)
         blk = block_ids(bounds, L)
-        pos = position_ids(bounds, L, shared=arm != "causal")
-        STATE["mask"] = None if stock else build_mask(blk, score, arm, self.dtype, self.device)
+        pos = position_ids(bounds, L, shared=arm not in SEQUENTIAL_ARMS)
+        if stock is None:
+            stock = arm in REVIEW_ARMS
+        mask_arm = "causal" if arm in REVIEW_ARMS else arm
+        STATE["mask"] = None if stock else build_mask(blk, score, mask_arm, self.dtype, self.device)
         out = self.inner()(input_ids=torch.tensor([ids], device=self.device),
                            position_ids=torch.as_tensor(pos[None], device=self.device), use_cache=False)
         h = out.last_hidden_state[0, torch.as_tensor(score, device=self.device)].float()
@@ -185,11 +236,49 @@ def set_texts(s, texts, order):
     return [texts[s["pid"], s["ks"][i]] for i in order]
 
 
+def review_forward(sel, s, order, texts, probs, arm, max_block, stock=None):
+    """Review-arm logits (one per distinct answer, in order of first appearance under `order`), the line keys, which
+    lines are correct, and the token counts (all, review block)."""
+    keys = [s["key"][j] for j in order]
+    ids, bounds, score, lines = encode_review(sel.tok, probs[s["pid"]], set_texts(s, texts, order), keys, max_block)
+    good = {k for k, c in zip(s["key"], s["cor"]) if c}
+    cor = sel.torch.tensor([k in good for k in lines], device=sel.device)
+    return sel.forward(ids, bounds, score, arm, stock=stock), lines, cor, (len(ids), len(ids) - bounds[-1])
+
+
+def score_set(sel, s, texts, probs, arm, n_orders, max_block):
+    """Evaluation record for one set: scores in the set's canonical candidate order for each of n_orders random orders
+    (seeded by the set id, so every arm sees the same orders). Review arms give each candidate its answer's score."""
+    rng = random.Random(zlib.crc32(s["set_id"].encode()))
+    per_order, orders, toks = [], [], []
+    for _ in range(n_orders):
+        order = list(range(s["N"]))
+        rng.shuffle(order)
+        if arm in REVIEW_ARMS:
+            z, lines, _, n = review_forward(sel, s, order, texts, probs, arm, max_block)
+            z = z.cpu().numpy()
+            back = np.array([z[lines.index(k)] for k in s["key"]])
+            toks.append(list(n))
+        else:
+            ids, bounds, score = encode_set(sel.tok, probs[s["pid"]], set_texts(s, texts, order), max_block)
+            logits = sel.forward(ids, bounds, score, arm).cpu().numpy()
+            back = np.empty(s["N"])
+            back[order] = logits            # scores in the set's canonical candidate order
+        sel.clear()
+        per_order.append(back.round(5).tolist())
+        orders.append(order)
+    row = dict(set_id=s["set_id"], pid=s["pid"], N=s["N"], arm=arm, scores=per_order, cor=s["cor"], key=s["key"])
+    if arm in REVIEW_ARMS:
+        row.update(orders=orders, tokens=toks)
+    return row
+
+
 # ---------------------------------------------------------------------------- commands
 def train(args):
     torch = __import__("torch")
     sets, texts, probs = load_data(args)
     rng = random.Random(args.seed)
+    rng2 = random.Random(args.seed + 1_000_003)    # review-cons' second order; leaves rng's sequence unchanged
     rng.shuffle(sets)
     if args.max_sets:
         sets = sets[:args.max_sets]
@@ -209,13 +298,23 @@ def train(args):
         for i, s in enumerate(sets):
             order = list(range(s["N"]))
             rng.shuffle(order)
-            ids, bounds, score = encode_set(sel.tok, probs[s["pid"]], set_texts(s, texts, order), args.max_block)
-            cor = torch.tensor([s["cor"][j] for j in order], device=sel.device)
-            logits = sel.forward(ids, bounds, score, args.arm)
-            loss = torch.logsumexp(logits, 0) - torch.logsumexp(logits[cor], 0)
+            if args.arm in REVIEW_ARMS:        # stock causal forward: no global mask, so two graphs can coexist
+                logits, lines, cor, _ = review_forward(sel, s, order, texts, probs, args.arm, args.max_block)
+                loss = listwise_loss(torch, logits, cor)
+                if args.arm == "review-cons":
+                    order2 = list(range(s["N"]))
+                    rng2.shuffle(order2)
+                    z2, lines2, _, _ = review_forward(sel, s, order2, texts, probs, args.arm, args.max_block)
+                    z2 = z2[[lines2.index(k) for k in lines]]          # aligned to the first order's lines
+                    loss = 0.5 * (loss + listwise_loss(torch, z2, cor)) + LAMBDA_CONS * sym_kl(torch, logits, z2)
+            else:
+                ids, bounds, score = encode_set(sel.tok, probs[s["pid"]], set_texts(s, texts, order), args.max_block)
+                cor = torch.tensor([s["cor"][j] for j in order], device=sel.device)
+                logits = sel.forward(ids, bounds, score, args.arm)
+                loss = listwise_loss(torch, logits, cor)
             (loss / args.accum).backward()
             sel.clear()                      # after backward: checkpointed layers are recomputed with the mask
-            run.append((float(loss), bool(cor[int(logits.argmax())])))
+            run.append((loss.item(), bool(cor[int(logits.argmax())])))
             if (i + 1) % args.accum == 0:
                 torch.nn.utils.clip_grad_norm_(lora + list(sel.head.parameters()), 1.0)
                 opt.step()
@@ -240,23 +339,11 @@ def evaluate(args):
     if args.limit:
         sets = sets[:args.limit]
     sel = SetSelector(args.backbone, ckpt=args.ckpt)
-    n_orders = args.orders if args.arm == "causal" else 1
+    n_orders = args.orders if args.arm in SEQUENTIAL_ARMS else 1
     rows, t0 = [], time.time()
     with torch.no_grad(), sdpa_guard():
         for i, s in enumerate(sets):
-            rng = random.Random(zlib.crc32(s["set_id"].encode()))
-            per_order = []
-            for _ in range(n_orders):
-                order = list(range(s["N"]))
-                rng.shuffle(order)
-                ids, bounds, score = encode_set(sel.tok, probs[s["pid"]], set_texts(s, texts, order), args.max_block)
-                logits = sel.forward(ids, bounds, score, args.arm).cpu().numpy()
-                sel.clear()
-                back = np.empty(s["N"])
-                back[order] = logits            # scores in the set's canonical candidate order
-                per_order.append(back.round(5).tolist())
-            rows.append(dict(set_id=s["set_id"], pid=s["pid"], N=s["N"], arm=args.arm, scores=per_order,
-                             cor=s["cor"], key=s["key"]))
+            rows.append(score_set(sel, s, texts, probs, args.arm, n_orders, args.max_block))
             if (i + 1) % 100 == 0:
                 print(f"[{args.arm}] scored {i + 1}/{len(sets)} {time.time() - t0:.0f}s", flush=True)
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)   # no abspath: getcwd() can fail on the NFS home
@@ -303,7 +390,7 @@ def selftest(args):
         rev = order[::-1]
         ids, bounds, score = encode_set(sel.tok, probs[s["pid"]], set_texts(s, texts, order), args.max_block)
         print(f"set {s['set_id']}: {len(ids)} tokens, blocks {np.diff(bounds).tolist()}")
-        for arm in ARMS:
+        for arm in BLOCK_ARMS:
             a = sel.forward(ids, bounds, score, arm).cpu().numpy()
             ids2, bounds2, score2 = encode_set(sel.tok, probs[s["pid"]], set_texts(s, texts, rev), args.max_block)
             b = sel.forward(ids2, bounds2, score2, arm).cpu().numpy()[::-1]
@@ -390,6 +477,169 @@ def selftest(args):
         raise SystemExit(1)
 
 
+def review_pools(args):
+    """(name, sets, texts, probs) for the training sets and every evaluation pool given."""
+    out = []
+    if Path(args.train_sets).exists():
+        out.append(("train",) + tuple(load_pool(args.train_sets, args.train_graded, [args.train_problems])))
+    for spec in [f"{args.sets}:{args.graded}"] + [p for p in args.extra_eval.split(",") if p]:
+        sp, gp = spec.split(":")
+        out.append((Path(sp).name,) + tuple(load_pool(sp, gp, args.problems.split(","))))
+    return out
+
+
+def selftest_review(args):
+    """Queue 22 checks (plan out/setsel/review_plan.md); any failure stops the queue.
+    1 the causal path is unchanged: the queue-20 causal checkpoint reproduces its stored scores (first 20 sets, 3 orders)
+    2 the review input: causal tokens unchanged, one line per distinct answer in order of first appearance, scores at
+      the last token of each line (all pools)
+    3 the stock causal forward equals the explicit causal mask on a review input (fp32), and the first review line
+      depends on the last candidate
+    4 answer alignment across orders: the symmetric KL is 0 for the same distribution, > 0 otherwise
+    5 memory with the efficient/flash kernels: review-cons forward+backward (two orders) on the longest N=8 training
+      set, review forward on the longest N=16 set of each evaluation pool"""
+    torch = __import__("torch")
+    from transformers import AutoTokenizer
+    ok = True
+    total = torch.cuda.get_device_properties(0).total_memory / 2**30
+    print(f"torch {torch.__version__}, GPU {torch.cuda.get_device_name(0)} {total:.0f} GiB; attention kernels: "
+          + ("any (SETSEL_SDPA=any)" if os.environ.get("SETSEL_SDPA") == "any" else "efficient / flash only"))
+
+    # 4 (no model needed)
+    g = torch.Generator().manual_seed(0)
+    keys_a = ["7", "12", "3", "5"]
+    za = torch.randn(4, generator=g, dtype=torch.float64)
+    perm = [2, 0, 3, 1]
+    keys_b = [keys_a[i] for i in perm]
+    zb = za[perm]
+    aligned = zb[[keys_b.index(k) for k in keys_a]]
+    d0, d1 = float(sym_kl(torch, za, aligned)), float(sym_kl(torch, za, zb))
+    print(f"[4] symmetric KL after alignment {d0:.2e} (must be ~0); without alignment {d1:.3f} (must be > 0)")
+    ok &= d0 < 1e-12 and d1 > 1e-3
+
+    # 2 (tokenizer only)
+    tok = AutoTokenizer.from_pretrained(MODELS.get(args.backbone, args.backbone))
+    post = tok.encode(REVIEW_LINE[1], add_special_tokens=False)
+    pools = review_pools(args)
+    rng = random.Random(0)
+    for name, sets, texts, probs in pools:
+        bad, lens = 0, []
+        for s in rng.sample(sets, min(200, len(sets))):
+            order = list(range(s["N"]))
+            rng.shuffle(order)
+            keys = [s["key"][j] for j in order]
+            tx = set_texts(s, texts, order)
+            base, _, _ = encode_set(tok, probs[s["pid"]], tx, args.max_block)
+            ids, bounds, score, lines = encode_review(tok, probs[s["pid"]], tx, keys, args.max_block)
+            good = (ids[:len(base)] == base and bounds[-1] == len(base) and lines == list(dict.fromkeys(keys))
+                    and len(score) == len(lines) and score == sorted(score) and score[-1] == len(ids) - 1
+                    and all(ids[p - len(post) + 1:p + 1] == post for p in score))
+            bad += not good
+            lens.append(len(ids) - len(base))
+        print(f"[2] {name}: {min(200, len(sets))} sets, {bad} malformed review inputs; review block tokens "
+              f"median {int(np.median(lens))}, max {max(lens)}")
+        ok &= bad == 0
+
+    # 1 the causal path, with the evaluation code itself
+    esets, etexts, eprobs = pools[1 if pools[0][0] == "train" else 0][1:]
+    stored = {r["set_id"]: r for r in load_jsonl(args.causal_scores)}
+    sel = SetSelector(args.backbone, ckpt=args.causal_ckpt)
+    worst = 0.0
+    with torch.no_grad(), sdpa_guard():
+        for s in esets[:20]:
+            row = score_set(sel, s, etexts, eprobs, "causal", 3, args.max_block)
+            worst = max(worst, float(np.abs(np.array(row["scores"]) - np.array(stored[s["set_id"]]["scores"])).max()))
+    print(f"[1] causal checkpoint vs stored scores, 20 sets x 3 orders: max |diff| {worst:.2e} (must be <= 0.05)")
+    ok &= worst <= 0.05
+    del sel
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    # 3 stock causal = explicit causal mask on a review input; full context at the first review line (fp32)
+    sel = SetSelector(args.backbone, dtype_name="float32")
+    sel.model.eval()
+    s = next(x for x in esets if x["N"] == 4 and len(set(x["key"])) >= 2)
+    order = list(range(4))
+    with torch.no_grad():
+        za, lines, _, _ = review_forward(sel, s, order, etexts, eprobs, "review", args.max_block, stock=True)
+        zm, _, _, _ = review_forward(sel, s, order, etexts, eprobs, "review", args.max_block, stock=False)
+        sel.clear()
+        d = float((za - zm).abs().max())
+        tx = set_texts(s, etexts, order)
+        tx[-1] = tx[-1] + "\nNote."
+        ids, bounds, score, _ = encode_review(sel.tok, eprobs[s["pid"]], tx, [s["key"][j] for j in order],
+                                             args.max_block)
+        zc = sel.forward(ids, bounds, score, "review")
+        moved = float((zc[0] - za[0]).abs())
+    print(f"[3] set {s['set_id']}: {len(lines)} review lines; stock vs explicit causal mask max |diff| {d:.2e} "
+          f"(must be ~0); editing the last candidate moves the first line's score by {moved:.2e} (must be > 0)")
+    ok &= d < 1e-3 and moved > 1e-5
+    del sel
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    # 5 memory in the training and evaluation configurations
+    sel = SetSelector(args.backbone, train=True)
+
+    def longest(sets, texts, probs, N):
+        cand = [x for x in sets if x["N"] == N]
+        n = [len(encode_review(tok, probs[x["pid"]], set_texts(x, texts, list(range(N))), x["key"], args.max_block)[0])
+             for x in cand]
+        return cand[int(np.argmax(n))], max(n)
+
+    name, tsets, ttexts, tprobs = pools[0]
+    s8, n8 = longest(tsets, ttexts, tprobs, 8)
+    try:
+        torch.cuda.reset_peak_memory_stats()
+        t = time.time()
+        with sdpa_guard():
+            o1, o2 = list(range(8)), list(range(8))[::-1]
+            z1, l1, cor, _ = review_forward(sel, s8, o1, ttexts, tprobs, "review-cons", args.max_block)
+            z2, l2, _, _ = review_forward(sel, s8, o2, ttexts, tprobs, "review-cons", args.max_block)
+            z2 = z2[[l2.index(k) for k in l1]]
+            loss = 0.5 * (listwise_loss(torch, z1, cor) + listwise_loss(torch, z2, cor)) \
+                + LAMBDA_CONS * sym_kl(torch, z1, z2)
+            loss.backward()
+        sel.clear()
+        torch.cuda.synchronize()
+        peak = torch.cuda.max_memory_allocated() / 2**30
+        gsum = sum(float(p.grad.abs().sum()) for p in sel.model.parameters() if p.grad is not None)
+        print(f"[5] {name} longest N=8 set {s8['set_id']}: {n8} tokens per order, review-cons forward+backward "
+              f"(2 orders) {time.time() - t:.1f}s, peak {peak:.1f} of {total:.0f} GiB; loss {loss.item():.3f}, "
+              f"|grad| on LoRA {gsum:.3e}")
+        ok &= gsum > 0 and peak < 0.85 * total
+    except Exception as e:
+        sel.clear()
+        print(f"[5] {name} longest N=8 set: FAILED: {type(e).__name__}: {e}")
+        ok = False
+    sel.model.zero_grad(set_to_none=True)
+    gc.collect()
+    torch.cuda.empty_cache()
+    sel.model.eval()
+    for name, sets, texts, probs in pools:
+        if name == "train" or not any(x["N"] == 16 for x in sets):
+            continue
+        s16, n16 = longest(sets, texts, probs, 16)
+        try:
+            torch.cuda.reset_peak_memory_stats()
+            t = time.time()
+            with torch.no_grad(), sdpa_guard():
+                review_forward(sel, s16, list(range(16)), texts, probs, "review", args.max_block)
+            sel.clear()
+            torch.cuda.synchronize()
+            peak = torch.cuda.max_memory_allocated() / 2**30
+            print(f"[5] {name} longest N=16 set {s16['set_id']}: {n16} tokens, review forward {time.time() - t:.1f}s, "
+                  f"peak {peak:.1f} GiB")
+            ok &= peak < 0.85 * total
+        except Exception as e:
+            sel.clear()
+            print(f"[5] {name} longest N=16 set: FAILED: {type(e).__name__}: {e}")
+            ok = False
+    print("SELFTEST-REVIEW", "PASS" if ok else "FAIL")
+    if not ok:
+        raise SystemExit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -415,7 +665,7 @@ def main():
     e.add_argument("--arm", required=True, choices=ARMS)
     e.add_argument("--ckpt", required=True)
     e.add_argument("--out", required=True)
-    e.add_argument("--orders", type=int, default=3, help="causal arm: random orders averaged")
+    e.add_argument("--orders", type=int, default=3, help="causal and review arms: random orders scored")
     e.add_argument("--limit", type=int, default=0)
     st = sub.add_parser("selftest", parents=[common_args])
     st.add_argument("--train-sets", default=str(HERE / "out" / "setsel" / "train_sets.jsonl"))
@@ -424,8 +674,19 @@ def main():
     st.add_argument("--extra-eval", default=f"{HERE / 'out' / 'setsel' / 'eval_sets_qwen3-8b.jsonl'}:"
                                             f"{HERE / 'out' / 'graded_qwen3-8b.jsonl'}",
                     help="more sets:graded pairs whose longest N=16 set is checked")
+    sr = sub.add_parser("selftest-review", parents=[common_args])
+    D = HERE / "out" / "setsel"
+    sr.add_argument("--train-sets", default=str(D / "train_sets.jsonl"))
+    sr.add_argument("--train-graded", default=str(D / "graded_train_qwen3-4b.jsonl"))
+    sr.add_argument("--train-problems", default=str(HERE / "data" / "math_train.json"))
+    sr.add_argument("--extra-eval", default=f"{D / 'eval_sets_heldout-qwen3-4b.jsonl'}:{D / 'graded_train_qwen3-4b.jsonl'},"
+                                            f"{D / 'eval_sets_qwen3-8b.jsonl'}:{HERE / 'out' / 'graded_qwen3-8b.jsonl'}",
+                    help="more sets:graded pairs (problems from --problems, comma-separated files)")
+    sr.add_argument("--causal-ckpt", default=str(D / "ckpt" / "causal"))
+    sr.add_argument("--causal-scores", default=str(D / "eval_causal_qwen3-4b.jsonl"),
+                    help="stored scores of the --sets pool from that checkpoint")
     args = ap.parse_args()
-    {"train": train, "eval": evaluate, "selftest": selftest}[args.cmd](args)
+    {"train": train, "eval": evaluate, "selftest": selftest, "selftest-review": selftest_review}[args.cmd](args)
 
 
 if __name__ == "__main__":
