@@ -310,6 +310,39 @@ git push origin main
 
 With the extension, also add `gonogo/logs/setsel_train_causal-s*.log gonogo/logs/setsel_eval_causal-s*.log`.
 
+## Queue 23: learning curve and count-balanced training
+
+Plan and gates: `gonogo/out/setsel/curve_plan.md` (registered before any code; thresholds raised before any result, see its addendum). The question is whether a selector can learn to spot the correct answer when a wrong answer has more votes.
+- Q1: the isolated arm trained on 131 and 262 of the 525 training problems.
+- Q2: the causal arm trained on sets where the vote count gives nothing away.
+
+Start it only with the user's go-ahead. It first waits until queue 22 releases its lock, then for a free GPU. It takes about 7.5 h.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q23 "bash $Q/run_queue23.sh >>$Q/logs/queue23.log 2>&1"
+```
+
+It runs in this order:
+1. builds the subsets and the balanced sets;
+2. checks that queue 20's isolated checkpoint reproduces its stored scores;
+3. trains quarter-a and quarter-b, then reports;
+4. trains causal-bal, then reports;
+5. trains half-a and half-b, then reports.
+
+It ends with `QUEUE23_DONE`, and the report is `out/setsel/curve/report_curve.md`. The last line of the analysis prints `Q1 RISING|FLAT; Q2 WORKS|FAILS`.
+
+Commit the report, the scores, the training sets and splits, the training logs and the logs. Do not commit the checkpoints:
+
+```bash
+git add gonogo/out/setsel/curve/report_curve.md gonogo/out/setsel/curve/eval_*.jsonl \
+    gonogo/out/setsel/curve/train_sets_*.jsonl gonogo/out/setsel/curve/splits.json \
+    gonogo/out/setsel/curve/selfcheck_isolated.jsonl gonogo/out/setsel/curve/ckpt/*/train_log.json \
+    gonogo/logs/queue23.log gonogo/logs/setsel_curve_selfcheck.log \
+    gonogo/logs/setsel_train_iso-*.log gonogo/logs/setsel_eval_iso-*.log \
+    gonogo/logs/setsel_train_causal-bal.log gonogo/logs/setsel_eval_causal-bal.log
+```
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.
