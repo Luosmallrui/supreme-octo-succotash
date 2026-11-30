@@ -1,0 +1,11 @@
+[2026-11-30T12:37:56+08:00] queue 21 from /data/home/202412012250/supreme-octo-succotash/gonogo, working directory /tmp/queue21.uJtAo0
+[2026-11-30T12:37:56+08:00] waiting for queue 20 to finish
+[2026-11-30T12:37:56+08:00] HEAD SELFTEST
+HEAD SELFTEST PASS
+[2026-11-30T12:38:16+08:00] START cache
+[2026-11-30T13:01:13+08:00] START heads
+late-set − late-pointwise+answers（qwen3-4b + heldout-qwen3-4b，合并 N）：-4.1 [-6.3, -1.8] pp，912 个集合 / 216 道题。标准：≥ +2.0 且区间下限 > 0。结论：**未通过**。
+
+次要：late-set − late-pointwise（同一合并池）：+0.8 [-1.2, +2.8] pp。
+
+[2026-11-30T13:02:08+08:00] QUEUE21_DONE

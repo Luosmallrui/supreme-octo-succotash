@@ -1,0 +1,29 @@
+[late-set] permuting the candidates permutes the scores: max |diff| 3.6e-07 (must be ~0); changing the other candidates moves candidate 0 by 8.2e-01 (must be > 0)
+[late-pointwise] permuting the candidates permutes the scores: max |diff| 1.2e-07 (must be ~0); changing the other candidates moves candidate 0 by 0.0e+00 (must be ~0)
+  trained late-set on the synthetic task, 10s
+  trained late-pointwise on the synthetic task, 14s
+synthetic majority task: late-set 0.976, late-pointwise 0.446, chance 0.616 (set must reach > 0.9, pointwise must stay < chance + 0.1)
+HEAD SELFTEST PASS
+19018 candidate encodings (Counter({'train': 7304, 'qwen3-8b': 5879, 'qwen3-4b': 5835})), tokenized in 42s; tokens median 1088, max 2712
+check 1 passed: 200 encodings equal the first block of encode_set with real other candidates
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 71.82it/s]
+check 2: batched vs one-by-one cosine min 0.99980 (must be > 0.999)
+encoded 2001/19018 295s
+encoded 4028/19018 372s
+encoded 6037/19018 467s
+encoded 8045/19018 580s
+encoded 10058/19018 705s
+encoded 12059/19018 827s
+encoded 14068/19018 951s
+encoded 16084/19018 1081s
+encoded 18096/19018 1225s
+encoded 19018/19018 1309s
+saved (19018, 2, 2560) -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/late/feats.npy
+467 training problems, 58 validation problems (155 validation sets)
+[late-pointwise seed 0] 19 epochs, best epoch 10: val loss 0.461, val acc 0.794, train loss 0.319
+[late-pointwise seed 1] 24 epochs, best epoch 15: val loss 0.462, val acc 0.787, train loss 0.292
+[late-pointwise seed 2] 23 epochs, best epoch 14: val loss 0.469, val acc 0.845, train loss 0.286
+[late-set seed 0] 12 epochs, best epoch 3: val loss 0.484, val acc 0.755, train loss 0.451
+[late-set seed 1] 18 epochs, best epoch 9: val loss 0.468, val acc 0.845, train loss 0.366
+[late-set seed 2] 21 epochs, best epoch 12: val loss 0.464, val acc 0.768, train loss 0.288
+wrote scores for 2 heads x 3 pools -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/late
