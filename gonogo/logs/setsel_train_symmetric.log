@@ -1,0 +1,47 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.24it/s]
+/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_train.py:218: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  run.append((float(loss), bool(cor[int(logits.argmax())])))
+[symmetric] step 10/411 loss 0.679 train-acc 0.637 162s
+[symmetric] step 20/411 loss 0.681 train-acc 0.588 319s
+[symmetric] step 30/411 loss 0.627 train-acc 0.650 470s
+[symmetric] step 40/411 loss 0.562 train-acc 0.725 645s
+[symmetric] step 50/411 loss 0.624 train-acc 0.588 812s
+[symmetric] step 60/411 loss 0.545 train-acc 0.662 971s
+[symmetric] step 70/411 loss 0.524 train-acc 0.637 1128s
+[symmetric] step 80/411 loss 0.572 train-acc 0.588 1286s
+[symmetric] step 90/411 loss 0.722 train-acc 0.575 1442s
+[symmetric] step 100/411 loss 0.557 train-acc 0.575 1609s
+[symmetric] step 110/411 loss 0.696 train-acc 0.613 1764s
+[symmetric] step 120/411 loss 0.537 train-acc 0.650 1932s
+[symmetric] step 130/411 loss 0.489 train-acc 0.688 2101s
+[symmetric] step 140/411 loss 0.579 train-acc 0.675 2264s
+[symmetric] step 150/411 loss 0.558 train-acc 0.700 2430s
+[symmetric] step 160/411 loss 0.559 train-acc 0.713 2599s
+[symmetric] step 170/411 loss 0.651 train-acc 0.600 2747s
+[symmetric] step 180/411 loss 0.556 train-acc 0.713 2906s
+[symmetric] step 190/411 loss 0.610 train-acc 0.650 3064s
+[symmetric] step 200/411 loss 0.487 train-acc 0.713 3216s
+[symmetric] step 210/411 loss 0.535 train-acc 0.562 3371s
+[symmetric] step 220/411 loss 0.568 train-acc 0.562 3542s
+[symmetric] step 230/411 loss 0.560 train-acc 0.575 3714s
+[symmetric] step 240/411 loss 0.621 train-acc 0.562 3872s
+[symmetric] step 250/411 loss 0.522 train-acc 0.725 4024s
+[symmetric] step 260/411 loss 0.648 train-acc 0.600 4185s
+[symmetric] step 270/411 loss 0.550 train-acc 0.637 4345s
+[symmetric] step 280/411 loss 0.483 train-acc 0.738 4502s
+[symmetric] step 290/411 loss 0.539 train-acc 0.675 4652s
+[symmetric] step 300/411 loss 0.476 train-acc 0.700 4821s
+[symmetric] step 310/411 loss 0.604 train-acc 0.600 4994s
+[symmetric] step 320/411 loss 0.614 train-acc 0.613 5148s
+[symmetric] step 330/411 loss 0.516 train-acc 0.675 5303s
+[symmetric] step 340/411 loss 0.588 train-acc 0.675 5465s
+[symmetric] step 350/411 loss 0.527 train-acc 0.775 5644s
+[symmetric] step 360/411 loss 0.479 train-acc 0.725 5789s
+[symmetric] step 370/411 loss 0.462 train-acc 0.787 5946s
+[symmetric] step 380/411 loss 0.476 train-acc 0.738 6103s
+[symmetric] step 390/411 loss 0.537 train-acc 0.688 6256s
+[symmetric] step 400/411 loss 0.671 train-acc 0.688 6420s
+[symmetric] step 410/411 loss 0.414 train-acc 0.800 6582s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/ckpt/symmetric

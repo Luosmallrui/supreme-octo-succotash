@@ -1,0 +1,18 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:06<00:13,  6.93s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:15<00:07,  7.98s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:15<00:00,  5.22s/it]
+torch 2.8.0+cu128, GPU NVIDIA A800 80GB PCIe 79 GiB; attention kernels: efficient / flash only
+set math500-100-N4-0: 4361 tokens, blocks [1034, 1034, 1034, 1034]
+[isolated] max |score change| when the blocks are reversed: 1.32e-05  (must be ~0)
+[symmetric] max |score change| when the blocks are reversed: 1.43e-06  (must be ~0)
+[interact] max |score change| when the blocks are reversed: 9.42e-06  (must be ~0)
+[causal] max |score change| when the blocks are reversed: 1.45e+00  (may differ)
+[causal] explicit mask vs stock forward: max |diff| 0.00e+00  (must be ~0)
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 79.29it/s]
+N=8 training sets: 336, block tokens median 7096, p99 8272, max 8272
+/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_train.py:351: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  f"{time.time() - t:.1f}s, peak {peak:.1f} of {total:.0f} GiB; loss {float(loss):.3f}, "
+[train] longest N=8 set mtrain-algebra-1021-N8-0: 8399 tokens, symmetric forward+backward 5.5s, peak 12.2 of 79 GiB; loss 0.134, |grad| on LoRA 3.613e+02
+[eval] eval_sets_qwen3-4b.jsonl: 240 N=16 sets, block tokens max 16544; longest math500-118-N16-1 16595 tokens forward 3.4s, peak 10.7 GiB
+[eval] eval_sets_qwen3-8b.jsonl: 244 N=16 sets, block tokens max 16544; longest math500-101-N16-0 16760 tokens forward 3.4s, peak 10.8 GiB
+SELFTEST PASS

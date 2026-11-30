@@ -1,0 +1,25 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 73.02it/s]
+[isolated] scored 100/710 131s
+[isolated] scored 200/710 263s
+[isolated] scored 300/710 398s
+[isolated] scored 400/710 539s
+[isolated] scored 500/710 677s
+[isolated] scored 600/710 824s
+[isolated] scored 700/710 966s
+wrote 710 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_isolated_qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 76.96it/s]
+[isolated] scored 100/202 55s
+[isolated] scored 200/202 108s
+wrote 202 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_isolated_heldout-qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.15it/s]
+[isolated] scored 100/712 141s
+[isolated] scored 200/712 295s
+[isolated] scored 300/712 426s
+[isolated] scored 400/712 580s
+[isolated] scored 500/712 712s
+[isolated] scored 600/712 870s
+[isolated] scored 700/712 1020s
+wrote 712 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_isolated_qwen3-8b.jsonl.tmp

@@ -1,0 +1,22 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.78it/s]
+/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_train.py:218: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  run.append((float(loss), bool(cor[int(logits.argmax())])))
+[isolated] step 10/170 loss 0.547 train-acc 0.600 176s
+[isolated] step 20/170 loss 0.472 train-acc 0.688 367s
+[isolated] step 30/170 loss 0.421 train-acc 0.738 557s
+[isolated] step 40/170 loss 0.424 train-acc 0.775 751s
+[isolated] step 50/170 loss 0.485 train-acc 0.800 937s
+[isolated] step 60/170 loss 0.587 train-acc 0.688 1111s
+[isolated] step 70/170 loss 0.403 train-acc 0.787 1292s
+[isolated] step 80/170 loss 0.401 train-acc 0.838 1478s
+[isolated] step 90/170 loss 0.417 train-acc 0.863 1684s
+[isolated] step 100/170 loss 0.343 train-acc 0.900 1882s
+[isolated] step 110/170 loss 0.204 train-acc 0.925 2072s
+[isolated] step 120/170 loss 0.412 train-acc 0.787 2276s
+[isolated] step 130/170 loss 0.189 train-acc 0.925 2476s
+[isolated] step 140/170 loss 0.227 train-acc 0.900 2652s
+[isolated] step 150/170 loss 0.322 train-acc 0.900 2835s
+[isolated] step 160/170 loss 0.220 train-acc 0.938 3025s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/ckpt/isolated

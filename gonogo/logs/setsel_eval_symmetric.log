@@ -1,0 +1,25 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 79.82it/s]
+[symmetric] scored 100/710 131s
+[symmetric] scored 200/710 263s
+[symmetric] scored 300/710 398s
+[symmetric] scored 400/710 540s
+[symmetric] scored 500/710 679s
+[symmetric] scored 600/710 827s
+[symmetric] scored 700/710 969s
+wrote 710 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_symmetric_qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.19it/s]
+[symmetric] scored 100/202 55s
+[symmetric] scored 200/202 108s
+wrote 202 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_symmetric_heldout-qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 79.62it/s]
+[symmetric] scored 100/712 141s
+[symmetric] scored 200/712 295s
+[symmetric] scored 300/712 427s
+[symmetric] scored 400/712 580s
+[symmetric] scored 500/712 713s
+[symmetric] scored 600/712 871s
+[symmetric] scored 700/712 1021s
+wrote 712 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_symmetric_qwen3-8b.jsonl.tmp

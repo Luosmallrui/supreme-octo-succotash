@@ -1,0 +1,155 @@
+{
+ "exclude": "/data/home/202412012250/supreme-octo-succotash/gonogo/data/problems.json",
+ "window": 60,
+ "n_test": 590,
+ "dropped": {
+  "mtrain-algebra-1039": {
+   "how": "shared 60-char window",
+   "test": "math500-258"
+  },
+  "mtrain-algebra-1256": {
+   "how": "shared 60-char window",
+   "test": "math500-123"
+  },
+  "mtrain-algebra-1319": {
+   "how": "shared 60-char window",
+   "test": "math500-242"
+  },
+  "mtrain-algebra-1376": {
+   "how": "shared 60-char window",
+   "test": "math500-446"
+  },
+  "mtrain-algebra-529": {
+   "how": "shared 60-char window",
+   "test": "math500-33"
+  },
+  "mtrain-algebra-820": {
+   "how": "shared 60-char window",
+   "test": "math500-183"
+  },
+  "mtrain-counting_and_probability-413": {
+   "how": "shared 60-char window",
+   "test": "aime25-7"
+  },
+  "mtrain-counting_and_probability-759": {
+   "how": "shared 60-char window",
+   "test": "math500-226"
+  },
+  "mtrain-geometry-192": {
+   "how": "shared 60-char window",
+   "test": "math500-499"
+  },
+  "mtrain-geometry-461": {
+   "how": "shared 60-char window",
+   "test": "aime25-13"
+  },
+  "mtrain-geometry-475": {
+   "how": "shared 60-char window",
+   "test": "aime24-5"
+  },
+  "mtrain-geometry-496": {
+   "how": "shared 60-char window",
+   "test": "aime24-5"
+  },
+  "mtrain-geometry-502": {
+   "how": "shared 60-char window",
+   "test": "aime25-11"
+  },
+  "mtrain-geometry-633": {
+   "how": "shared 60-char window",
+   "test": "aime24-13"
+  },
+  "mtrain-geometry-697": {
+   "how": "shared 60-char window",
+   "test": "math500-177"
+  },
+  "mtrain-geometry-799": {
+   "how": "shared 60-char window",
+   "test": "math500-189"
+  },
+  "mtrain-intermediate_algebra-1208": {
+   "how": "shared 60-char window",
+   "test": "aime25-27"
+  },
+  "mtrain-intermediate_algebra-1255": {
+   "how": "shared 60-char window",
+   "test": "math500-193"
+  },
+  "mtrain-intermediate_algebra-1265": {
+   "how": "shared 60-char window",
+   "test": "math500-61"
+  },
+  "mtrain-intermediate_algebra-214": {
+   "how": "shared 60-char window",
+   "test": "math500-358"
+  },
+  "mtrain-intermediate_algebra-328": {
+   "how": "shared 60-char window",
+   "test": "math500-134"
+  },
+  "mtrain-intermediate_algebra-572": {
+   "how": "shared 60-char window",
+   "test": "math500-360"
+  },
+  "mtrain-intermediate_algebra-896": {
+   "how": "shared 60-char window",
+   "test": "math500-63"
+  },
+  "mtrain-number_theory-116": {
+   "how": "shared 60-char window",
+   "test": "math500-335"
+  },
+  "mtrain-number_theory-865": {
+   "how": "shared 60-char window",
+   "test": "math500-135"
+  },
+  "mtrain-prealgebra-1149": {
+   "how": "shared 60-char window",
+   "test": "math500-229"
+  },
+  "mtrain-prealgebra-40": {
+   "how": "shared 60-char window",
+   "test": "math500-166"
+  },
+  "mtrain-prealgebra-752": {
+   "how": "shared 60-char window",
+   "test": "math500-135"
+  },
+  "mtrain-precalculus-10": {
+   "how": "shared 60-char window",
+   "test": "math500-206"
+  },
+  "mtrain-precalculus-31": {
+   "how": "shared 60-char window",
+   "test": "math500-492"
+  },
+  "mtrain-precalculus-33": {
+   "how": "shared 60-char window",
+   "test": "math500-179"
+  },
+  "mtrain-precalculus-409": {
+   "how": "exact",
+   "test": "math500-46"
+  },
+  "mtrain-precalculus-463": {
+   "how": "shared 60-char window",
+   "test": "math500-179"
+  },
+  "mtrain-precalculus-486": {
+   "how": "shared 60-char window",
+   "test": "aime25-11"
+  },
+  "mtrain-precalculus-500": {
+   "how": "shared 60-char window",
+   "test": "math500-179"
+  },
+  "mtrain-precalculus-56": {
+   "how": "shared 60-char window",
+   "test": "math500-360"
+  },
+  "mtrain-precalculus-571": {
+   "how": "shared 60-char window",
+   "test": "math500-360"
+  }
+ }
+}

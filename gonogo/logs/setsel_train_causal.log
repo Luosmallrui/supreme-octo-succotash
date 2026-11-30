@@ -1,0 +1,47 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 79.04it/s]
+/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_train.py:218: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  run.append((float(loss), bool(cor[int(logits.argmax())])))
+[causal] step 10/411 loss 0.722 train-acc 0.500 163s
+[causal] step 20/411 loss 0.768 train-acc 0.688 320s
+[causal] step 30/411 loss 0.816 train-acc 0.800 470s
+[causal] step 40/411 loss 0.586 train-acc 0.762 645s
+[causal] step 50/411 loss 0.466 train-acc 0.800 812s
+[causal] step 60/411 loss 0.499 train-acc 0.838 972s
+[causal] step 70/411 loss 0.734 train-acc 0.863 1129s
+[causal] step 80/411 loss 0.408 train-acc 0.775 1286s
+[causal] step 90/411 loss 0.704 train-acc 0.762 1442s
+[causal] step 100/411 loss 0.454 train-acc 0.775 1608s
+[causal] step 110/411 loss 0.582 train-acc 0.762 1764s
+[causal] step 120/411 loss 0.353 train-acc 0.887 1932s
+[causal] step 130/411 loss 0.127 train-acc 0.938 2100s
+[causal] step 140/411 loss 0.649 train-acc 0.863 2263s
+[causal] step 150/411 loss 0.720 train-acc 0.850 2429s
+[causal] step 160/411 loss 0.392 train-acc 0.912 2597s
+[causal] step 170/411 loss 0.250 train-acc 0.887 2745s
+[causal] step 180/411 loss 0.313 train-acc 0.850 2905s
+[causal] step 190/411 loss 0.284 train-acc 0.900 3062s
+[causal] step 200/411 loss 0.275 train-acc 0.887 3215s
+[causal] step 210/411 loss 0.217 train-acc 0.938 3369s
+[causal] step 220/411 loss 0.194 train-acc 0.887 3540s
+[causal] step 230/411 loss 0.121 train-acc 0.975 3712s
+[causal] step 240/411 loss 0.265 train-acc 0.900 3870s
+[causal] step 250/411 loss 0.155 train-acc 0.963 4023s
+[causal] step 260/411 loss 0.238 train-acc 0.925 4183s
+[causal] step 270/411 loss 0.145 train-acc 0.938 4343s
+[causal] step 280/411 loss 0.166 train-acc 0.938 4500s
+[causal] step 290/411 loss 0.187 train-acc 0.950 4649s
+[causal] step 300/411 loss 0.159 train-acc 0.938 4819s
+[causal] step 310/411 loss 0.330 train-acc 0.912 4992s
+[causal] step 320/411 loss 0.152 train-acc 0.963 5146s
+[causal] step 330/411 loss 0.217 train-acc 0.938 5301s
+[causal] step 340/411 loss 0.186 train-acc 0.938 5463s
+[causal] step 350/411 loss 0.087 train-acc 0.975 5641s
+[causal] step 360/411 loss 0.223 train-acc 0.963 5787s
+[causal] step 370/411 loss 0.352 train-acc 0.912 5943s
+[causal] step 380/411 loss 0.168 train-acc 0.938 6100s
+[causal] step 390/411 loss 0.062 train-acc 0.975 6252s
+[causal] step 400/411 loss 0.264 train-acc 0.900 6416s
+[causal] step 410/411 loss 0.081 train-acc 0.975 6577s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/ckpt/causal

@@ -1,0 +1,70 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'peft'
+[2026-11-29T12:11:44+08:00] FAIL at line 23
+peft 0.21.3 transformers 4.57.6
+[2026-11-29T12:13:53+08:00] PROBLEMS
+Traceback (most recent call last):
+  File "/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_data.py", line 137, in <module>
+    main()
+  File "/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_data.py", line 116, in main
+    return problems(args)
+  File "/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_data.py", line 43, in problems
+    from datasets import load_dataset
+ModuleNotFoundError: No module named 'datasets'
+[2026-11-29T12:13:53+08:00] FAIL at line 35
+peft 0.21.3 transformers 4.57.6
+[2026-11-29T12:15:41+08:00] PROBLEMS
+Generating train split:   0%|          | 0/1744 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1744/1744 [00:00<00:00, 119522.00 examples/s]
+Generating test split:   0%|          | 0/1187 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1187/1187 [00:00<00:00, 110624.13 examples/s]
+Generating train split:   0%|          | 0/771 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 771/771 [00:00<00:00, 65134.72 examples/s]
+Generating test split:   0%|          | 0/474 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 474/474 [00:00<00:00, 62077.69 examples/s]
+Generating train split:   0%|          | 0/870 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 870/870 [00:00<00:00, 58962.07 examples/s]
+Generating test split:   0%|          | 0/479 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 479/479 [00:00<00:00, 44490.81 examples/s]
+Generating train split:   0%|          | 0/1295 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1295/1295 [00:00<00:00, 85256.77 examples/s]
+Generating test split:   0%|          | 0/903 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 903/903 [00:00<00:00, 84611.32 examples/s]
+Generating train split:   0%|          | 0/869 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 869/869 [00:00<00:00, 84163.07 examples/s]
+Generating test split:   0%|          | 0/540 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 540/540 [00:00<00:00, 55106.30 examples/s]
+Generating train split:   0%|          | 0/1205 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1205/1205 [00:00<00:00, 115583.88 examples/s]
+Generating test split:   0%|          | 0/871 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 871/871 [00:00<00:00, 86596.32 examples/s]
+Generating train split:   0%|          | 0/746 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 746/746 [00:00<00:00, 70014.56 examples/s]
+Generating test split:   0%|          | 0/546 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 546/546 [00:00<00:00, 50991.74 examples/s]
+3000 problems (3,4,5) -> data/math_train.json
+[2026-11-29T12:16:44+08:00] START candidates
+[2026-11-29T13:57:22+08:00] FAIL at line 42
+[2026-11-29T14:02:06+08:00] queue 20 from /data/home/202412012250/supreme-octo-succotash/gonogo, working directory /tmp/queue20.77HxxL
+peft 0.21.3 transformers 4.57.6
+[2026-11-29T14:02:14+08:00] START candidates
+[2026-11-29T15:38:54+08:00] SETS
+contamination: 37 of 3000 training problems duplicate one of 590 evaluation problems (1 exact); dropped, 3000 -> 2963 problems with candidates
+held out 81 problems: 202 evaluation sets -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_sets_heldout-qwen3-4b.jsonl
+1354 sets over 525 problems -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/train_sets.jsonl; by N: 4: 1018, 8: 336
+710 sets over 135 problems -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_sets_qwen3-4b.jsonl; by N: 4: 229, 8: 241, 16: 240
+712 sets over 132 problems -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_sets_qwen3-8b.jsonl; by N: 4: 225, 8: 243, 16: 244
+[2026-11-29T15:38:56+08:00] SELFTEST
+SELFTEST PASS
+[2026-11-29T15:41:34+08:00] START train isolated
+[2026-11-29T17:14:50+08:00] OK isolated
+[2026-11-29T17:14:50+08:00] START train symmetric
+[2026-11-29T18:02:17+08:00] queue 20 from /data/home/202412012250/supreme-octo-succotash/gonogo, working directory /tmp/queue20.KBZi6Q
+peft 0.21.3 transformers 4.57.6
+[2026-11-29T18:02:30+08:00] SETS
+contamination: 37 of 3000 training problems duplicate one of 590 evaluation problems (1 exact); dropped, 3000 -> 2963 problems with candidates
+held out 81 problems: 202 evaluation sets -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_sets_heldout-qwen3-4b.jsonl
+3282 sets over 525 problems -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/train_sets.jsonl; by N: 4: 2946, 8: 336
+710 sets over 135 problems -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_sets_qwen3-4b.jsonl; by N: 4: 229, 8: 241, 16: 240
+712 sets over 132 problems -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/eval_sets_qwen3-8b.jsonl; by N: 4: 225, 8: 243, 16: 244
+[2026-11-29T18:02:32+08:00] SELFTEST
+SELFTEST PASS
+[2026-11-29T18:05:01+08:00] START train isolated
+[2026-11-29T20:33:55+08:00] OK isolated
+[2026-11-29T20:33:55+08:00] START train symmetric
+[2026-11-29T23:03:38+08:00] OK symmetric
+[2026-11-29T23:03:38+08:00] START train interact
+[2026-11-30T01:37:04+08:00] OK interact
+[2026-11-30T01:37:04+08:00] START train causal
+[2026-11-30T05:18:04+08:00] OK causal
+- symmetric − isolated（多数投票答错的集合）：-23.4 [-35.9, -11.4] pp，190 个集合 / 69 道题
+- interact − isolated（多数投票答错的集合）：-2.1 [-10.0, +5.6] pp，190 个集合 / 69 道题
+
+[2026-11-30T05:18:06+08:00] QUEUE20_DONE

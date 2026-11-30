@@ -1,0 +1,119 @@
+{
+ "args": {
+  "cmd": "train",
+  "backbone": "qwen3-4b",
+  "sets": "/data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/train_sets.jsonl",
+  "graded": "/data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/graded_train_qwen3-4b.jsonl",
+  "problems": "/data/home/202412012250/supreme-octo-succotash/gonogo/data/problems.json,/data/home/202412012250/supreme-octo-succotash/gonogo/data/math_train.json",
+  "max_block": 1024,
+  "arm": "isolated",
+  "out": "/data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/ckpt/isolated",
+  "epochs": 1,
+  "accum": 8,
+  "lr": 0.0001,
+  "lr_head": 0.001,
+  "warmup": 20,
+  "lora_r": 16,
+  "max_sets": 0,
+  "seed": 0,
+  "log_every": 10
+ },
+ "log": [
+  {
+   "step": 10,
+   "loss": 0.5474497862160206,
+   "train_acc": 0.6,
+   "seconds": 176
+  },
+  {
+   "step": 20,
+   "loss": 0.47196977250277994,
+   "train_acc": 0.6875,
+   "seconds": 367
+  },
+  {
+   "step": 30,
+   "loss": 0.42073378190398214,
+   "train_acc": 0.7375,
+   "seconds": 557
+  },
+  {
+   "step": 40,
+   "loss": 0.4237153634428978,
+   "train_acc": 0.775,
+   "seconds": 751
+  },
+  {
+   "step": 50,
+   "loss": 0.4853492796421051,
+   "train_acc": 0.8,
+   "seconds": 937
+  },
+  {
+   "step": 60,
+   "loss": 0.5865900233387947,
+   "train_acc": 0.6875,
+   "seconds": 1111
+  },
+  {
+   "step": 70,
+   "loss": 0.402937451004982,
+   "train_acc": 0.7875,
+   "seconds": 1292
+  },
+  {
+   "step": 80,
+   "loss": 0.4013920038938522,
+   "train_acc": 0.8375,
+   "seconds": 1478
+  },
+  {
+   "step": 90,
+   "loss": 0.4172114089131355,
+   "train_acc": 0.8625,
+   "seconds": 1684
+  },
+  {
+   "step": 100,
+   "loss": 0.34334527999162673,
+   "train_acc": 0.9,
+   "seconds": 1882
+  },
+  {
+   "step": 110,
+   "loss": 0.20386461168527603,
+   "train_acc": 0.925,
+   "seconds": 2072
+  },
+  {
+   "step": 120,
+   "loss": 0.41219631880521773,
+   "train_acc": 0.7875,
+   "seconds": 2276
+  },
+  {
+   "step": 130,
+   "loss": 0.18875529170036315,
+   "train_acc": 0.925,
+   "seconds": 2476
+  },
+  {
+   "step": 140,
+   "loss": 0.2266639769077301,
+   "train_acc": 0.9,
+   "seconds": 2652
+  },
+  {
+   "step": 150,
+   "loss": 0.32235175371170044,
+   "train_acc": 0.9,
+   "seconds": 2835
+  },
+  {
+   "step": 160,
+   "loss": 0.22032999396324157,
+   "train_acc": 0.9375,
+   "seconds": 3025
+  }
+ ]
+}

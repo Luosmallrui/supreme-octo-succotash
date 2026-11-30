@@ -1,0 +1,47 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.41it/s]
+/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_train.py:218: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  run.append((float(loss), bool(cor[int(logits.argmax())])))
+[interact] step 10/411 loss 0.673 train-acc 0.537 162s
+[interact] step 20/411 loss 0.700 train-acc 0.588 319s
+[interact] step 30/411 loss 0.518 train-acc 0.775 469s
+[interact] step 40/411 loss 0.396 train-acc 0.800 643s
+[interact] step 50/411 loss 0.486 train-acc 0.787 810s
+[interact] step 60/411 loss 0.453 train-acc 0.775 968s
+[interact] step 70/411 loss 0.294 train-acc 0.863 1125s
+[interact] step 80/411 loss 0.367 train-acc 0.863 1282s
+[interact] step 90/411 loss 0.404 train-acc 0.787 1438s
+[interact] step 100/411 loss 0.337 train-acc 0.887 1603s
+[interact] step 110/411 loss 0.520 train-acc 0.850 1758s
+[interact] step 120/411 loss 0.275 train-acc 0.900 1925s
+[interact] step 130/411 loss 0.172 train-acc 0.963 2134s
+[interact] step 140/411 loss 0.146 train-acc 0.938 2355s
+[interact] step 150/411 loss 0.537 train-acc 0.850 2576s
+[interact] step 160/411 loss 0.262 train-acc 0.887 2801s
+[interact] step 170/411 loss 0.141 train-acc 0.963 2958s
+[interact] step 180/411 loss 0.237 train-acc 0.950 3118s
+[interact] step 190/411 loss 0.182 train-acc 0.925 3275s
+[interact] step 200/411 loss 0.271 train-acc 0.963 3427s
+[interact] step 210/411 loss 0.123 train-acc 0.950 3581s
+[interact] step 220/411 loss 0.045 train-acc 0.988 3751s
+[interact] step 230/411 loss 0.040 train-acc 0.988 3922s
+[interact] step 240/411 loss 0.102 train-acc 0.975 4080s
+[interact] step 250/411 loss 0.151 train-acc 0.988 4232s
+[interact] step 260/411 loss 0.073 train-acc 0.975 4392s
+[interact] step 270/411 loss 0.215 train-acc 0.963 4551s
+[interact] step 280/411 loss 0.019 train-acc 0.988 4707s
+[interact] step 290/411 loss 0.020 train-acc 0.988 4857s
+[interact] step 300/411 loss 0.048 train-acc 0.975 5025s
+[interact] step 310/411 loss 0.120 train-acc 0.938 5198s
+[interact] step 320/411 loss 0.216 train-acc 0.950 5352s
+[interact] step 330/411 loss 0.099 train-acc 0.988 5506s
+[interact] step 340/411 loss 0.006 train-acc 1.000 5668s
+[interact] step 350/411 loss 0.210 train-acc 0.938 5846s
+[interact] step 360/411 loss 0.025 train-acc 0.988 5991s
+[interact] step 370/411 loss 0.080 train-acc 0.963 6147s
+[interact] step 380/411 loss 0.032 train-acc 0.988 6303s
+[interact] step 390/411 loss 0.064 train-acc 0.975 6456s
+[interact] step 400/411 loss 0.084 train-acc 0.975 6619s
+[interact] step 410/411 loss 0.025 train-acc 0.988 6780s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/ckpt/interact

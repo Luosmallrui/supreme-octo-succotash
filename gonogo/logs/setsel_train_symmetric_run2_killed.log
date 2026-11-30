@@ -1,0 +1,19 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.63it/s]
+/data/home/202412012250/supreme-octo-succotash/gonogo/setsel_train.py:218: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  run.append((float(loss), bool(cor[int(logits.argmax())])))
+[symmetric] step 10/170 loss 0.572 train-acc 0.562 176s
+[symmetric] step 20/170 loss 0.496 train-acc 0.787 367s
+[symmetric] step 30/170 loss 0.537 train-acc 0.650 558s
+[symmetric] step 40/170 loss 0.537 train-acc 0.600 753s
+[symmetric] step 50/170 loss 0.591 train-acc 0.662 939s
+[symmetric] step 60/170 loss 0.669 train-acc 0.600 1114s
+[symmetric] step 70/170 loss 0.551 train-acc 0.787 1295s
+[symmetric] step 80/170 loss 0.513 train-acc 0.662 1481s
+[symmetric] step 90/170 loss 0.794 train-acc 0.550 1688s
+[symmetric] step 100/170 loss 0.537 train-acc 0.662 1886s
+[symmetric] step 110/170 loss 0.506 train-acc 0.762 2077s
+[symmetric] step 120/170 loss 0.664 train-acc 0.575 2281s
+[symmetric] step 130/170 loss 0.496 train-acc 0.662 2481s
+[symmetric] step 140/170 loss 0.653 train-acc 0.562 2659s
