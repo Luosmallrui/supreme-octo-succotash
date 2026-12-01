@@ -1,0 +1,25 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.88it/s]
+[causal] scored 100/710 132s
+[causal] scored 200/710 264s
+[causal] scored 300/710 399s
+[causal] scored 400/710 541s
+[causal] scored 500/710 680s
+[causal] scored 600/710 828s
+[causal] scored 700/710 970s
+wrote 710 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/eval_causal-bal_qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.72it/s]
+[causal] scored 100/202 55s
+[causal] scored 200/202 108s
+wrote 202 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/eval_causal-bal_heldout-qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.73it/s]
+[causal] scored 100/712 143s
+[causal] scored 200/712 299s
+[causal] scored 300/712 431s
+[causal] scored 400/712 585s
+[causal] scored 500/712 718s
+[causal] scored 600/712 877s
+[causal] scored 700/712 1027s
+wrote 712 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/eval_causal-bal_qwen3-8b.jsonl.tmp

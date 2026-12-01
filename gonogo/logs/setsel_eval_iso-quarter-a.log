@@ -1,0 +1,15 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.98it/s]
+[isolated] scored 100/710 131s
+[isolated] scored 200/710 262s
+[isolated] scored 300/710 397s
+[isolated] scored 400/710 539s
+[isolated] scored 500/710 676s
+[isolated] scored 600/710 823s
+[isolated] scored 700/710 965s
+wrote 710 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/eval_iso-quarter-a_qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.21it/s]
+[isolated] scored 100/202 55s
+[isolated] scored 200/202 108s
+wrote 202 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/eval_iso-quarter-a_heldout-qwen3-4b.jsonl.tmp

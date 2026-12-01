@@ -1,0 +1,13 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 74.55it/s]
+[isolated] step 10/105 loss 0.567 train-acc 0.637 175s
+[isolated] step 20/105 loss 0.438 train-acc 0.863 334s
+[isolated] step 30/105 loss 0.588 train-acc 0.825 488s
+[isolated] step 40/105 loss 0.444 train-acc 0.775 647s
+[isolated] step 50/105 loss 0.185 train-acc 0.938 818s
+[isolated] step 60/105 loss 0.093 train-acc 0.950 966s
+[isolated] step 70/105 loss 0.125 train-acc 0.963 1120s
+[isolated] step 80/105 loss 0.247 train-acc 0.912 1286s
+[isolated] step 90/105 loss 0.126 train-acc 0.963 1448s
+[isolated] step 100/105 loss 0.246 train-acc 0.975 1618s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/ckpt/iso-quarter-a

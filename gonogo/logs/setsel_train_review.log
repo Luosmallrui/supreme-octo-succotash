@@ -1,0 +1,44 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.19it/s]
+[review] step 10/411 loss 0.784 train-acc 0.613 165s
+[review] step 20/411 loss 0.880 train-acc 0.688 326s
+[review] step 30/411 loss 0.560 train-acc 0.787 480s
+[review] step 40/411 loss 0.474 train-acc 0.800 658s
+[review] step 50/411 loss 0.460 train-acc 0.850 830s
+[review] step 60/411 loss 0.392 train-acc 0.812 994s
+[review] step 70/411 loss 0.503 train-acc 0.838 1156s
+[review] step 80/411 loss 0.324 train-acc 0.863 1317s
+[review] step 90/411 loss 0.588 train-acc 0.750 1477s
+[review] step 100/411 loss 0.387 train-acc 0.850 1648s
+[review] step 110/411 loss 0.638 train-acc 0.738 1808s
+[review] step 120/411 loss 0.235 train-acc 0.925 1981s
+[review] step 130/411 loss 0.289 train-acc 0.900 2154s
+[review] step 140/411 loss 0.456 train-acc 0.863 2322s
+[review] step 150/411 loss 0.454 train-acc 0.850 2492s
+[review] step 160/411 loss 0.258 train-acc 0.900 2665s
+[review] step 170/411 loss 0.264 train-acc 0.863 2817s
+[review] step 180/411 loss 0.305 train-acc 0.900 2981s
+[review] step 190/411 loss 0.319 train-acc 0.863 3143s
+[review] step 200/411 loss 0.174 train-acc 0.912 3299s
+[review] step 210/411 loss 0.239 train-acc 0.950 3458s
+[review] step 220/411 loss 0.342 train-acc 0.900 3634s
+[review] step 230/411 loss 0.138 train-acc 0.963 3810s
+[review] step 240/411 loss 0.346 train-acc 0.887 3972s
+[review] step 250/411 loss 0.226 train-acc 0.925 4129s
+[review] step 260/411 loss 0.255 train-acc 0.938 4295s
+[review] step 270/411 loss 0.215 train-acc 0.938 4458s
+[review] step 280/411 loss 0.087 train-acc 0.950 4620s
+[review] step 290/411 loss 0.112 train-acc 0.963 4774s
+[review] step 300/411 loss 0.199 train-acc 0.950 4948s
+[review] step 310/411 loss 0.429 train-acc 0.925 5125s
+[review] step 320/411 loss 0.139 train-acc 0.950 5283s
+[review] step 330/411 loss 0.186 train-acc 0.950 5442s
+[review] step 340/411 loss 0.157 train-acc 0.938 5608s
+[review] step 350/411 loss 0.110 train-acc 0.950 5792s
+[review] step 360/411 loss 0.246 train-acc 0.938 5941s
+[review] step 370/411 loss 0.322 train-acc 0.925 6102s
+[review] step 380/411 loss 0.101 train-acc 0.988 6263s
+[review] step 390/411 loss 0.069 train-acc 0.975 6420s
+[review] step 400/411 loss 0.298 train-acc 0.950 6588s
+[review] step 410/411 loss 0.149 train-acc 0.963 6754s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/review/ckpt/review

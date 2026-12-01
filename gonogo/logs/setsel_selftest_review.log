@@ -1,0 +1,16 @@
+torch 2.8.0+cu128, GPU NVIDIA A800 80GB PCIe 79 GiB; attention kernels: efficient / flash only
+[4] symmetric KL after alignment 0.00e+00 (must be ~0); without alignment 2.027 (must be > 0)
+[2] train: 200 sets, 0 malformed review inputs; review block tokens median 56, max 170
+[2] eval_sets_qwen3-4b.jsonl: 200 sets, 0 malformed review inputs; review block tokens median 58, max 281
+[2] eval_sets_heldout-qwen3-4b.jsonl: 200 sets, 0 malformed review inputs; review block tokens median 55, max 184
+[2] eval_sets_qwen3-8b.jsonl: 200 sets, 0 malformed review inputs; review block tokens median 61, max 370
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 75.93it/s]
+[1] causal checkpoint vs stored scores, 20 sets x 3 orders: max |diff| 0.00e+00 (must be <= 0.05)
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:08<00:16,  8.30s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:18<00:09,  9.18s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:18<00:00,  6.04s/it]
+[3] set math500-100-N4-0: 4 review lines; stock vs explicit causal mask max |diff| 0.00e+00 (must be ~0); editing the last candidate moves the first line's score by 5.69e-02 (must be > 0)
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 78.71it/s]
+[5] train longest N=8 set mtrain-intermediate_algebra-439-N8-0: 8751 tokens per order, review-cons forward+backward (2 orders) 11.7s, peak 14.0 of 79 GiB; loss 0.561, |grad| on LoRA 8.808e+03
+[5] eval_sets_qwen3-4b.jsonl longest N=16 set math500-248-N16-1: 16992 tokens, review forward 3.6s, peak 10.3 GiB
+[5] eval_sets_qwen3-8b.jsonl longest N=16 set math500-219-N16-0: 17221 tokens, review forward 3.7s, peak 10.3 GiB
+SELFTEST-REVIEW PASS

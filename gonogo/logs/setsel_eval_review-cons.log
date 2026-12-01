@@ -1,0 +1,25 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:02<00:04,  2.26s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:04<00:02,  2.54s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:05<00:00,  1.69s/it]
+[review-cons] scored 100/710 412s
+[review-cons] scored 200/710 821s
+[review-cons] scored 300/710 1241s
+[review-cons] scored 400/710 1680s
+[review-cons] scored 500/710 2107s
+[review-cons] scored 600/710 2564s
+[review-cons] scored 700/710 3004s
+wrote 710 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/review/eval_review-cons_qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.97it/s]
+[review-cons] scored 100/202 171s
+[review-cons] scored 200/202 337s
+wrote 202 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/review/eval_review-cons_heldout-qwen3-4b.jsonl.tmp
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 72.30it/s]
+[review-cons] scored 100/712 440s
+[review-cons] scored 200/712 919s
+[review-cons] scored 300/712 1326s
+[review-cons] scored 400/712 1798s
+[review-cons] scored 500/712 2209s
+[review-cons] scored 600/712 2698s
+[review-cons] scored 700/712 3161s
+wrote 712 -> /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/review/eval_review-cons_qwen3-8b.jsonl.tmp

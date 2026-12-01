@@ -1,0 +1,23 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 77.66it/s]
+[isolated] step 10/205 loss 0.543 train-acc 0.637 156s
+[isolated] step 20/205 loss 0.507 train-acc 0.762 315s
+[isolated] step 30/205 loss 0.456 train-acc 0.775 478s
+[isolated] step 40/205 loss 0.673 train-acc 0.675 640s
+[isolated] step 50/205 loss 0.450 train-acc 0.762 792s
+[isolated] step 60/205 loss 0.365 train-acc 0.887 954s
+[isolated] step 70/205 loss 0.259 train-acc 0.887 1121s
+[isolated] step 80/205 loss 0.212 train-acc 0.900 1294s
+[isolated] step 90/205 loss 0.279 train-acc 0.875 1445s
+[isolated] step 100/205 loss 0.111 train-acc 0.963 1605s
+[isolated] step 110/205 loss 0.139 train-acc 0.950 1761s
+[isolated] step 120/205 loss 0.069 train-acc 0.988 1922s
+[isolated] step 130/205 loss 0.097 train-acc 0.975 2081s
+[isolated] step 140/205 loss 0.169 train-acc 0.963 2246s
+[isolated] step 150/205 loss 0.303 train-acc 0.950 2398s
+[isolated] step 160/205 loss 0.017 train-acc 0.988 2567s
+[isolated] step 170/205 loss 0.085 train-acc 0.975 2728s
+[isolated] step 180/205 loss 0.088 train-acc 0.975 2896s
+[isolated] step 190/205 loss 0.012 train-acc 0.988 3064s
+[isolated] step 200/205 loss 0.000 train-acc 1.000 3221s
+saved /data/home/202412012250/supreme-octo-succotash/gonogo/out/setsel/curve/ckpt/iso-half-a
