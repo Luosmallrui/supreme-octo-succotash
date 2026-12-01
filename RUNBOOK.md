@@ -343,6 +343,34 @@ git add gonogo/out/setsel/curve/report_curve.md gonogo/out/setsel/curve/eval_*.j
     gonogo/logs/setsel_train_causal-bal.log gonogo/logs/setsel_eval_causal-bal.log
 ```
 
+## Queue 24: selection headroom with thinking-mode samples
+
+Plan and gate: `gonogo/out/headroom/headroom_plan.md` (registered before any code). The question is whether there is anything left for a selector to win once the candidates are Qwen3-4B thinking-mode samples on the 90 AIME24/AIME25/HMMT25 problems. Gate: H(8) = pass@8 − maj@8 ≥ 8.0 pp.
+
+Start it only with the user's go-ahead. It waits for a free GPU. Stage 1 takes about 3–4 h; stage 2 takes about 1.5–2 h and runs only if the gate passes.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q24 "bash $Q/run_queue24.sh >>$Q/logs/queue24.log 2>&1"
+```
+
+It runs in this order:
+1. the offline selftest;
+2. a smoke run of 2 problems × 2 samples, which must end their thinking with a boxed answer;
+3. 16 samples per problem;
+4. grading and the gate report;
+5. on PASS only, zero-shot listwise selection in thinking mode: 4 subsets of 8 per problem, two orders each.
+
+It ends with `QUEUE24_DONE`. The report is `out/headroom/report_headroom.md`, and the gate line reads `HEADROOM PASS|FAIL`.
+
+Commit the report, the graded samples (writeups included, thinking text left out), the selection outputs and the logs. Do not commit `gen_think_qwen3-4b.jsonl`, which holds the full thinking text:
+
+```bash
+git add gonogo/out/headroom/report_headroom.md gonogo/out/headroom/graded_think_qwen3-4b.jsonl \
+    gonogo/out/headroom/sel_think_qwen3-4b.jsonl gonogo/out/headroom/smoke_think_qwen3-4b.jsonl \
+    gonogo/logs/queue24.log gonogo/logs/headroom_*.log
+```
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.
