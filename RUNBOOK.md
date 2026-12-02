@@ -371,6 +371,33 @@ git add gonogo/out/headroom/report_headroom.md gonogo/out/headroom/graded_think_
     gonogo/logs/queue24.log gonogo/logs/headroom_*.log
 ```
 
+## Queue 25: agreement-gated selection in thinking mode
+
+Plan and gate: `gonogo/out/headroom/gated_plan.md` (registered before any code). It reuses the queue 24 samples; nothing is generated anew. On the registered 200 random 8-subsets per problem, a subset passes the gate when the leading answer has at most 3 votes. There, Qwen3-4B in thinking mode reads the candidates and picks one; elsewhere the majority vote stands. Gate: Δ = gated selection − maj@8 ≥ +2.0 pp with the 95% interval above 0.
+
+Start it only with the user's go-ahead. It waits for a free GPU and needs `out/headroom/graded_think_qwen3-4b.jsonl` (committed in d4e4e3e). The gated phase (294 calls) takes about 3 h; the ungated phase (166 calls, descriptive) takes about 1 h more.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q25 "bash $Q/run_queue25.sh >>$Q/logs/queue25.log 2>&1"
+```
+
+It runs in this order:
+1. the offline selftest;
+2. a smoke run of 4 selection calls, at least 2 of which must yield a choice;
+3. the gated subsets: the first 4 per problem, in both orders, followed by the verdict line `GATED PASS|FAIL D=...`;
+4. the ungated subsets: the first 2 per problem, in one order, after which the report is rewritten with the ungated sel@8.
+
+It ends with `QUEUE25_DONE`. The report is `out/headroom/report_gated.md`.
+
+Commit the report, the selection outputs and the logs:
+
+```bash
+git add gonogo/out/headroom/report_gated.md gonogo/out/headroom/gated_sel_qwen3-4b.jsonl \
+    gonogo/out/headroom/open_sel_qwen3-4b.jsonl gonogo/out/headroom/smoke_gated_qwen3-4b.jsonl \
+    gonogo/logs/queue25.log gonogo/logs/gated_*.log
+```
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.
