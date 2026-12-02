@@ -1,0 +1,5 @@
+- H(8) = pass@8 − maj@8 = +5.1 [+2.5, +8.2] 个百分点（90 道题）。标准：点估计 ≥ +8.0。结论：**FAIL**。
+HEADROOM FAIL H(8)=5.1
+[2026-12-02T00:51:44+08:00] HEADROOM FAIL H(8)=5.1
+[2026-12-02T00:51:44+08:00] gate failed: stage 2 skipped, as registered
+[2026-12-02T00:51:44+08:00] QUEUE24_DONE
