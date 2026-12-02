@@ -1,5 +1,8 @@
 """Queue 25: agreement-gated thinking-mode selection. Plan and gate: out/headroom/gated_plan.md (registered b1a8bc5
-before this code).
+before this code; readout amended in 3f45935 after the smoke run, before any main-phase call).
+
+Readout, as in e1_run.py think mode: the index boxed after </think>; if there is none in 1..N, the generated text is
+extended with "The best solution is Solution " and the index decoded greedily (forced = True).
 
 The candidates are the queue 24 samples (Qwen3-4B thinking mode, 16 per problem). On the registered 200 random
 8-subsets per problem, a subset passes the gate when the leading answer has at most T_GATE votes; there the same model
@@ -15,6 +18,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import statistics
 import sys
 import time
@@ -29,6 +33,18 @@ T_GATE = 3      # gate: leading answer's votes among answered samples <= 3
 K_GATED = 4     # gated subsets per problem, two orders each
 K_OPEN = 2      # ungated subsets per problem, one order (descriptive)
 D_MIN = 2.0     # verdict: Delta >= +2.0 pp and the 95% interval above 0
+FORCE = "The best solution is Solution "   # e1_run.py's forced ending
+MARGIN = 32     # tokens left free for the forced readout
+
+
+def force_prefix(prompt, text):
+    """Prompt for the forced readout: the generated text, the thinking closed if it never ended, then FORCE."""
+    return prompt + text + ("\n\n" if "</think>" in text else "\n</think>\n\n") + FORCE
+
+
+def parse_forced(text, N):
+    m = re.match(r"\s*(\d+)", text or "")
+    return int(m.group(1)) if m and 1 <= int(m.group(1)) <= N else None
 
 
 # ---------------------------------------------------------------- sets and calls (pure, tested by selftest)
@@ -96,15 +112,16 @@ def set_score(rows, m, correct_of_k):
     return sum(vals) / len(vals), fb, len(rows)
 
 
-def estimate(graded, rows, phase="gated"):
+def estimate(graded, rows, phase="gated", free_only=False):
     """Per problem: g, Delta_p = g * mean_j (sel_j - maj_j) over the sampled subsets of this phase, the sampled
-    oracle g * mean_j (pass_j - maj_j), and per-subset records. For phase 'open' the weight is (1 - g)."""
+    oracle g * mean_j (pass_j - maj_j), and per-subset records. For phase 'open' the weight is (1 - g).
+    free_only: forced readouts count as unparsed (fall back to the majority)."""
     S, by = per_problem(graded), sorted_by_problem(graded)
     P = plan_sets(S)
     calls = collections.defaultdict(list)
     for r in rows:
         if r.get("phase", "gated") == phase:
-            calls[(r["pid"], r["sub"])].append(r)
+            calls[(r["pid"], r["sub"])].append(dict(r, choice=None) if free_only and r.get("forced") else r)
     expected = {(c["set_id"], c["order"]) for c in build_calls(graded, phase)}
     got = {(r["set_id"], r["order"]) for r in rows if r.get("phase", "gated") == phase}
     per, recs = {}, []
@@ -180,6 +197,16 @@ def selftest(_args):
     sc, fb, nc = set_score([dict(choice=1, ks=[15, 0]), dict(choice=None, ks=[0, 15])], 0.25,
                            {15: True, 0: False})
     assert (sc, fb, nc) == ((1.0 + 0.25) / 2, 1, 2)
+    # forced readout
+    assert parse_forced("3.", 8) == 3 and parse_forced(" 7 is best", 8) == 7
+    assert parse_forced("12", 8) is None and parse_forced("x", 8) is None and parse_forced("", 8) is None
+    assert force_prefix("P", "<think>a</think>\n\nans \\boxed{287}") == "P<think>a</think>\n\nans \\boxed{287}\n\n" + FORCE
+    assert force_prefix("P", "<think>cut") == "P<think>cut\n</think>\n\n" + FORCE
+    # free_only: forced readouts fall back to the majority, so a perfect but fully forced selector gives Delta = 0
+    forced = [dict(r, forced=True) for r in perfect]
+    per_f, _, _ = estimate(g, forced, free_only=True)
+    per_all, _, _ = estimate(g, forced)
+    assert all(abs(v["D"]) < 1e-12 for v in per_f.values()) and per_all["x-0"]["D"] == per["x-0"]["D"]
     print("SELFTEST OK")
 
 
@@ -210,18 +237,26 @@ def select(args):
             pr = build_chat(tok, content, enable_thinking=True)
             n_prompt = len(tok(pr).input_ids)
             prompts.append(pr)
-            sps.append(SamplingParams(max_tokens=min(MAX_TOKENS, MAX_MODEL_LEN - n_prompt - 16), seed=0, **THINK))
+            sps.append(SamplingParams(max_tokens=min(MAX_TOKENS, MAX_MODEL_LEN - n_prompt - MARGIN), seed=0, **THINK))
             c["n_prompt"] = n_prompt
-        rows = []
-        for c, o in zip(chunk, llm.generate(prompts, sps)):
+        rows, need = [], []
+        for c, pr, o in zip(chunk, prompts, llm.generate(prompts, sps)):
             out = o.outputs[0]
             tail = out.text.rsplit("</think>", 1)[1] if "</think>" in out.text else None
-            rows.append(dict(c, N=len(c["ks"]), choice=parse_choice(out.text, len(c["ks"])),
+            free = parse_choice(out.text, len(c["ks"]))
+            rows.append(dict(c, N=len(c["ks"]), choice=free, choice_free=free, forced=False, forced_text=None,
                              cor=[bool(G[(c["pid"], k)]["correct"]) for k in c["ks"]],
                              cluster=[G[(c["pid"], k)]["cluster"] for k in c["ks"]],
                              n_tokens=len(out.token_ids), finish=out.finish_reason,
                              tail=tail[-2000:] if tail else None))
+            if free is None:
+                need.append((len(rows) - 1, force_prefix(pr, out.text)))
             ntok += len(out.token_ids)
+        if need:   # forced readout, greedy, on the calls without an index in 1..N
+            fo = llm.generate([p for _, p in need], SamplingParams(temperature=0.0, max_tokens=3), use_tqdm=False)
+            for (i, _), o in zip(need, fo):
+                txt = o.outputs[0].text
+                rows[i].update(choice=parse_forced(txt, rows[i]["N"]), forced=True, forced_text=txt)
         with open(args.out, "a", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -233,8 +268,9 @@ def select(args):
 def smoke_check(args):
     rows = load_jsonl(args.inp)
     ok = sum(r["choice"] is not None for r in rows)
-    print(f"smoke: {len(rows)} calls, {ok} parsed; tokens {[r['n_tokens'] for r in rows]}; "
-          f"finish {[r['finish'] for r in rows]}")
+    print(f"smoke: {len(rows)} calls, {ok} parsed ({sum(bool(r.get('forced')) for r in rows)} forced); "
+          f"tokens {[r['n_tokens'] for r in rows]}; finish {[r['finish'] for r in rows]}; "
+          f"choices {[r['choice'] for r in rows]}")
     if len(rows) < 1 or ok < 2:
         print("SMOKE FAILED")
         sys.exit(1)
@@ -263,11 +299,15 @@ def analyze(args):
     ng = sum(1 for p in pids if per[p]["g"] > 0)
     calls = [r for r in rows if r.get("phase", "gated") == "gated"]
     L.append(f"- 题数 {len(pids)}，有门控子集的题 {ng}；门控子集占全部子集 {100 * statistics.mean(per[p]['g'] for p in pids):.1f}%。")
-    L.append(f"- 选择调用 {len(calls)} 次；读不出选择 {sum(r['choice'] is None for r in calls)}；截断 "
+    L.append(f"- 选择调用 {len(calls)} 次；强制读出 {sum(bool(r.get('forced')) for r in calls)}；"
+             f"强制读出后仍读不出 {sum(r['choice'] is None for r in calls)}；截断 "
              f"{sum(r['finish'] != 'stop' for r in calls)}；思考长度中位数 "
              f"{statistics.median(r['n_tokens'] for r in calls) if calls else 0:.0f}；提示长度中位数 "
              f"{statistics.median(r['n_prompt'] for r in calls) if calls else 0:.0f}。")
     L.append(f"- maj@8 = {m8:.1f}；门控方法 = {m8 + d:.1f}；门控内完美选择（抽样版上限）= {m8 + o:.1f}。")
+    per_free, _, _ = estimate(graded, rows, "gated", free_only=True)
+    df, lf, hf = boot_mean([100 * per_free[p]["D"] for p in pids])
+    L.append(f"- 只用自由读出（强制读出的调用退回多数）：Δ = {df:+.1f} [{lf:+.1f}, {hf:+.1f}]。")
     # gated subsets, pooled
     gr = [r for r in recs]
     if gr:
