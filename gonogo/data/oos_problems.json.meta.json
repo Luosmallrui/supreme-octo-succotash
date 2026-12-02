@@ -1,0 +1,368 @@
+{
+ "math_train": {
+  "file": "math_train.json",
+  "available": 3000,
+  "dropped": 37,
+  "dropped_ids": {
+   "mtrain-algebra-820": [
+    "shared 60-char window",
+    "math500-183"
+   ],
+   "mtrain-algebra-1256": [
+    "shared 60-char window",
+    "math500-123"
+   ],
+   "mtrain-precalculus-500": [
+    "shared 60-char window",
+    "math500-179"
+   ],
+   "mtrain-precalculus-463": [
+    "shared 60-char window",
+    "math500-179"
+   ],
+   "mtrain-geometry-461": [
+    "shared 60-char window",
+    "aime25-13"
+   ],
+   "mtrain-prealgebra-752": [
+    "shared 60-char window",
+    "math500-135"
+   ],
+   "mtrain-geometry-192": [
+    "shared 60-char window",
+    "math500-499"
+   ],
+   "mtrain-number_theory-116": [
+    "shared 60-char window",
+    "math500-335"
+   ],
+   "mtrain-geometry-502": [
+    "shared 60-char window",
+    "aime25-11"
+   ],
+   "mtrain-precalculus-56": [
+    "shared 60-char window",
+    "math500-360"
+   ],
+   "mtrain-algebra-1319": [
+    "shared 60-char window",
+    "math500-242"
+   ],
+   "mtrain-intermediate_algebra-328": [
+    "shared 60-char window",
+    "math500-134"
+   ],
+   "mtrain-intermediate_algebra-1265": [
+    "shared 60-char window",
+    "math500-61"
+   ],
+   "mtrain-precalculus-486": [
+    "shared 60-char window",
+    "aime25-11"
+   ],
+   "mtrain-algebra-1376": [
+    "shared 60-char window",
+    "math500-446"
+   ],
+   "mtrain-number_theory-865": [
+    "shared 60-char window",
+    "math500-135"
+   ],
+   "mtrain-geometry-633": [
+    "shared 60-char window",
+    "aime24-13"
+   ],
+   "mtrain-intermediate_algebra-572": [
+    "shared 60-char window",
+    "math500-360"
+   ],
+   "mtrain-geometry-496": [
+    "shared 60-char window",
+    "aime24-5"
+   ],
+   "mtrain-intermediate_algebra-1255": [
+    "shared 60-char window",
+    "math500-193"
+   ],
+   "mtrain-precalculus-10": [
+    "shared 60-char window",
+    "math500-206"
+   ],
+   "mtrain-precalculus-31": [
+    "shared 60-char window",
+    "math500-492"
+   ],
+   "mtrain-intermediate_algebra-896": [
+    "shared 60-char window",
+    "math500-63"
+   ],
+   "mtrain-prealgebra-40": [
+    "shared 60-char window",
+    "math500-166"
+   ],
+   "mtrain-geometry-475": [
+    "shared 60-char window",
+    "aime24-5"
+   ],
+   "mtrain-precalculus-409": [
+    "exact",
+    "math500-46"
+   ],
+   "mtrain-counting_and_probability-413": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "mtrain-counting_and_probability-759": [
+    "shared 60-char window",
+    "math500-226"
+   ],
+   "mtrain-prealgebra-1149": [
+    "shared 60-char window",
+    "math500-229"
+   ],
+   "mtrain-intermediate_algebra-1208": [
+    "shared 60-char window",
+    "aime25-27"
+   ],
+   "mtrain-precalculus-33": [
+    "shared 60-char window",
+    "math500-179"
+   ],
+   "mtrain-algebra-529": [
+    "shared 60-char window",
+    "math500-33"
+   ],
+   "mtrain-intermediate_algebra-214": [
+    "shared 60-char window",
+    "math500-358"
+   ],
+   "mtrain-precalculus-571": [
+    "shared 60-char window",
+    "math500-360"
+   ],
+   "mtrain-geometry-697": [
+    "shared 60-char window",
+    "math500-177"
+   ],
+   "mtrain-geometry-799": [
+    "shared 60-char window",
+    "math500-189"
+   ],
+   "mtrain-algebra-1039": [
+    "shared 60-char window",
+    "math500-258"
+   ]
+  },
+  "kept": 600
+ },
+ "aime_old": {
+  "file": "aime_1983_2023.json",
+  "available": 918,
+  "dropped": 33,
+  "dropped_ids": {
+   "aimeold-1983-2": [
+    "exact",
+    "math500-489"
+   ],
+   "aimeold-1995-9": [
+    "shared 60-char window",
+    "math500-352"
+   ],
+   "aimeold-1999-4": [
+    "shared 60-char window",
+    "aime25-20"
+   ],
+   "aimeold-2000-II-12": [
+    "shared 60-char window",
+    "aime24-5"
+   ],
+   "aimeold-2001-II-3": [
+    "exact",
+    "math500-292"
+   ],
+   "aimeold-2001-II-6": [
+    "shared 60-char window",
+    "aime24-13"
+   ],
+   "aimeold-2001-II-15": [
+    "shared 60-char window",
+    "aime25-13"
+   ],
+   "aimeold-2002-I-12": [
+    "shared 60-char window",
+    "math500-126"
+   ],
+   "aimeold-2003-II-11": [
+    "shared 60-char window",
+    "aime24-5"
+   ],
+   "aimeold-2005-II-8": [
+    "shared 60-char window",
+    "aime24-5"
+   ],
+   "aimeold-2006-II-5": [
+    "shared 60-char window",
+    "math500-475"
+   ],
+   "aimeold-2006-II-6": [
+    "shared 60-char window",
+    "aime25-11"
+   ],
+   "aimeold-2009-II-5": [
+    "shared 60-char window",
+    "aime24-28"
+   ],
+   "aimeold-2010-I-6": [
+    "exact",
+    "math500-412"
+   ],
+   "aimeold-2010-II-2": [
+    "shared 60-char window",
+    "aime25-18"
+   ],
+   "aimeold-2010-II-13": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2011-II-10": [
+    "shared 60-char window",
+    "aime25-27"
+   ],
+   "aimeold-2013-I-6": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2015-II-6": [
+    "exact",
+    "math500-285"
+   ],
+   "aimeold-2016-I-10": [
+    "shared 60-char window",
+    "math500-110"
+   ],
+   "aimeold-2017-I-8": [
+    "shared 60-char window",
+    "aime25-18"
+   ],
+   "aimeold-2017-II-3": [
+    "shared 60-char window",
+    "aime24-6"
+   ],
+   "aimeold-2017-II-7": [
+    "exact",
+    "math500-80"
+   ],
+   "aimeold-2019-II-4": [
+    "shared 60-char window",
+    "aime24-9"
+   ],
+   "aimeold-2020-I-2": [
+    "shared 60-char window",
+    "aime24-28"
+   ],
+   "aimeold-2020-II-2": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2020-II-3": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2020-II-6": [
+    "shared 60-char window",
+    "aime24-6"
+   ],
+   "aimeold-2021-II-14": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2022-I-7": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2022-I-15": [
+    "shared 60-char window",
+    "aime25-7"
+   ],
+   "aimeold-2022-II-6": [
+    "shared 60-char window",
+    "aime24-9"
+   ],
+   "aimeold-2023-II-6": [
+    "shared 60-char window",
+    "aime24-13"
+   ]
+  },
+  "kept": 400
+ },
+ "shared_between_pools": {
+  "mtrain-geometry-536": [
+   "exact",
+   "aimeold-2013-I-7"
+  ],
+  "mtrain-counting_and_probability-350": [
+   "shared 60-char window",
+   "aimeold-1995-3"
+  ],
+  "mtrain-geometry-550": [
+   "exact",
+   "aimeold-2019-I-11"
+  ],
+  "mtrain-geometry-427": [
+   "shared 60-char window",
+   "aimeold-1993-7"
+  ],
+  "mtrain-intermediate_algebra-97": [
+   "shared 60-char window",
+   "aimeold-2010-II-7"
+  ],
+  "mtrain-geometry-501": [
+   "exact",
+   "aimeold-2006-I-14"
+  ],
+  "mtrain-geometry-444": [
+   "exact",
+   "aimeold-1999-2"
+  ],
+  "mtrain-counting_and_probability-356": [
+   "exact",
+   "aimeold-1997-8"
+  ],
+  "mtrain-intermediate_algebra-404": [
+   "exact",
+   "aimeold-1984-7"
+  ],
+  "mtrain-geometry-554": [
+   "exact",
+   "aimeold-2019-II-11"
+  ],
+  "mtrain-number_theory-610": [
+   "exact",
+   "aimeold-2006-I-6"
+  ],
+  "mtrain-counting_and_probability-25": [
+   "shared 60-char window",
+   "aimeold-2007-II-1"
+  ],
+  "mtrain-counting_and_probability-327": [
+   "exact",
+   "aimeold-2020-I-5"
+  ],
+  "mtrain-counting_and_probability-411": [
+   "exact",
+   "aimeold-2012-II-3"
+  ],
+  "mtrain-geometry-426": [
+   "exact",
+   "aimeold-1993-10"
+  ],
+  "mtrain-intermediate_algebra-144": [
+   "exact",
+   "aimeold-2009-II-12"
+  ],
+  "mtrain-counting_and_probability-423": [
+   "shared 60-char window",
+   "aimeold-2019-I-5"
+  ]
+ }
+}

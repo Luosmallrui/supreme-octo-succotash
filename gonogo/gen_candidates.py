@@ -18,11 +18,13 @@ ap.add_argument("--max_tokens_comp", type=int, default=4096)
 ap.add_argument("--out", required=True)
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--first", type=int, default=8, help="adaptive: screening samples per problem")
+ap.add_argument("--problems", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "data/problems.json"),
+                help="problem list (queue 26: data/oos_problems.json; its sources use the comp settings)")
 args = ap.parse_args()
 
 from vllm import LLM, SamplingParams  # noqa: E402
 
-probs = json.load(open(os.path.join(os.path.dirname(__file__), "data/problems.json")))
+probs = json.load(open(args.problems, encoding="utf-8"))
 probs = [p for p in probs if p["source"] in args.sources.split(",")]
 if args.limit:
     probs = probs[: args.limit]

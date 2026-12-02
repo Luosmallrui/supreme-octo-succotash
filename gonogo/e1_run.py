@@ -39,12 +39,14 @@ ap.add_argument("--gen_from", default="", help="think mode: reuse generations sa
 ap.add_argument("--chunk", type=int, default=8, help="calls per scoring chunk (second-digit pass reuses the prefix cache)")
 ap.add_argument("--out", required=True)
 ap.add_argument("--judge", default="", help="local model path that selects instead of --model (direct mode only)")
+ap.add_argument("--problems", help="problem list (default data/problems.json)")
+ap.add_argument("--graded", help="graded candidates (default out/graded_<model>.jsonl)")
 args = ap.parse_args()
 if args.judge and args.mode != "direct":
     ap.error("--judge is for --mode direct")
 
 here = os.path.dirname(os.path.abspath(__file__))
-PROBS = {p["pid"]: p for p in json.load(open(os.path.join(here, "data/problems.json")))}
+PROBS = {p["pid"]: p for p in json.load(open(args.problems or os.path.join(here, "data/problems.json"), encoding="utf-8"))}
 FORCE = "The best solution is Solution "
 
 
@@ -79,7 +81,8 @@ if __name__ == "__main__":
     sets = load_jsonl(args.sets)
     if args.filter:
         sets = [s for s in sets if eval(args.filter, {}, {"s": s})]
-    cands = {(r["pid"], r["k"]): r["text"] for r in load_jsonl(os.path.join(here, f"out/graded_{args.model}.jsonl"))}
+    cands = {(r["pid"], r["k"]): r["text"]
+             for r in load_jsonl(args.graded or os.path.join(here, f"out/graded_{args.model}.jsonl"))}
     llm = LLM(model=args.judge or MODELS[args.model], max_model_len=40960, gpu_memory_utilization=0.92,
               enable_prefix_caching=True, max_num_batched_tokens=32768, seed=0, max_logprobs=64)
     tok = llm.get_tokenizer()

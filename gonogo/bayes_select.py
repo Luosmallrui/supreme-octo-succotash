@@ -48,7 +48,10 @@ def load(path):
 
 
 def group(s):
-    return "math500" if s["source"] == "math500" else "comp"
+    """E1 sources: math500, or comp (AIME24/25, HMMT25). Any other source (queue 26 pools) is its own group."""
+    if s["source"] in ("aime24", "aime25", "hmmt25"):
+        return "comp"
+    return s["source"]
 
 
 def slot_bins(N):

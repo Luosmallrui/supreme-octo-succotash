@@ -66,10 +66,14 @@ def main():
     ap.add_argument("--all-candidates", action="store_true", help="duel every pair of candidates, not of answers")
     ap.add_argument("--n", type=int, help="only sets with this N")
     ap.add_argument("--judge", help="local model path that selects (default: the --model weights)")
+    ap.add_argument("--problems", help="problem list (default data/problems.json)")
+    ap.add_argument("--graded", help="graded candidates (default out/graded_<model>.jsonl)")
     args = ap.parse_args()
     sets = load_jsonl(args.sets or os.path.join(HERE, f"out/e1_sets_{args.model}.jsonl"))
-    problems = {p["pid"]: p["problem"] for p in json.load(open(os.path.join(HERE, "data/problems.json"), encoding="utf-8"))}
-    cands = {(r["pid"], r["k"]): r["text"] for r in load_jsonl(os.path.join(HERE, f"out/graded_{args.model}.jsonl"))}
+    problems = {p["pid"]: p["problem"] for p in json.load(open(args.problems or os.path.join(HERE, "data/problems.json"),
+                                                                encoding="utf-8"))}
+    cands = {(r["pid"], r["k"]): r["text"]
+             for r in load_jsonl(args.graded or os.path.join(HERE, f"out/graded_{args.model}.jsonl"))}
     if args.n:
         sets = [s for s in sets if s["N"] == args.n]
     calls = duel_calls(sets, problems, cands, args.all_candidates)

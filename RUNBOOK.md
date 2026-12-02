@@ -398,6 +398,55 @@ git add gonogo/out/headroom/report_gated.md gonogo/out/headroom/gated_sel_qwen3-
     gonogo/logs/queue25.log gonogo/logs/gated_*.log
 ```
 
+## Queue 26: out-of-sample test of the r/d > ρ rule
+
+Plan and verdict: `gonogo/out/oos/oos_plan.md` (registered bbc6819 before any code or data). This is a test of the paper's §9 rule, not a method pilot. A selector beats majority voting iff its fix/break ratio r/d exceeds ρ = M/(1 − M). The gains of five Qwen3-8B selectors are predicted on fresh problems from two inputs:
+- ρ of the fresh candidates;
+- r and d frozen on E1 (`out/oos/calibration.json`, written by `oos_analyze.py calibrate`, which must reproduce the plan's table digit for digit).
+
+The selectors are a single direct call, a 3-order vote, the listwise posterior, the duel posterior, and a single thinking-mode call.
+
+The two problem pools are in `data/oos_problems.json`, built by `oos_data.py`:
+- 600 MATH-train problems (high ρ);
+- 400 AIME 1983–2023 problems (low ρ), from the Hugging Face dataset `di-zhang-fdu/AIME_1983_2024` (MIT), kept in `data/aime_1983_2023.json`.
+
+Duplicates of E1 problems were dropped with the `setsel_data.contaminated` rule (`data/oos_problems.json.meta.json`). Candidates and sets follow E1: Qwen3-8B non-thinking, up to 32 samples, sets with N ∈ {4, 8} and three random orders. As in E1, `gen_candidates.py` hands 1234/4321 to `sample()`, but vLLM samples with the engine seed 0.
+
+There are two phases. Start each only with the user's go-ahead.
+
+**Phase A** takes about 2–3 h. It runs the offline selftest, then:
+1. a smoke run (2 AIME problems × 2 samples);
+2. generation and grading per pool;
+3. the sets;
+4. `oos_analyze.py predict`.
+
+No selector call runs. It ends with `QUEUE26A_DONE`.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q26a "bash $Q/run_queue26a.sh >>$Q/logs/queue26a.log 2>&1"
+```
+
+Then commit and push from the local clone, as for earlier results. Bring the files over the tunnel and check their md5s first.
+- Commit `gonogo/out/oos/{sets_qwen3-8b.jsonl,predictions.json,predictions.md}` and `gonogo/logs/{queue26a,oos_*}.log`.
+- Commit the graded candidate files only if each is under 50 MB.
+- Then reset the server checkout onto that commit (mixed).
+
+**Phase B** takes about 2 h. It refuses to start unless the predictions, the sets and the calibration are committed, unchanged, and on `origin/main`. It then runs:
+1. a smoke run (8 direct calls, 3 thinking calls, 16 duels);
+2. the direct calls (`--orders r`);
+3. the duels;
+4. the thinking-mode calls.
+
+Each output is checked to cover every call exactly once. Finally `oos_analyze.py analyze` writes `out/oos/report_oos.md` and the verdict line `OOS PASS|FAIL a=... b=... c=...`. The phase ends with `QUEUE26B_DONE`. Do not analyse the outputs by hand before the registered analysis has run.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q26b "bash $Q/run_queue26b.sh >>$Q/logs/queue26b.log 2>&1"
+```
+
+Commit `gonogo/out/oos/{report_oos.md,oos_results.json,direct_qwen3-8b.jsonl,duels_qwen3-8b.jsonl,think_qwen3-8b.jsonl}` and `gonogo/logs/{queue26b,oos_*}.log`.
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.

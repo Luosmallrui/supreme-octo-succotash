@@ -12,9 +12,10 @@ from common import dump_jsonl, last_boxed, load_jsonl, norm_key  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--inp", required=True)
 ap.add_argument("--out", required=True)
+ap.add_argument("--problems", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "data/problems.json"))
 args = ap.parse_args()
 
-PROBS = {p["pid"]: p for p in json.load(open(os.path.join(os.path.dirname(__file__), "data/problems.json")))}
+PROBS = {p["pid"]: p for p in json.load(open(args.problems, encoding="utf-8"))}
 
 
 def grade(pair):
@@ -47,7 +48,7 @@ if __name__ == "__main__":
     stats = collections.defaultdict(collections.Counter)
     for pid, rs in by.items():
         src = PROBS[pid]["source"]
-        src = "math500" if src == "math500" else "comp"
+        src = "comp" if src in ("aime24", "aime25", "hmmt25") else src
         nc = sum(r["correct"] is True for r in rs)
         nw = sum(r["correct"] is False for r in rs)
         stats[src]["problems"] += 1

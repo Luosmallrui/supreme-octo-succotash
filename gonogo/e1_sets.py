@@ -26,15 +26,17 @@ ap.add_argument("--cyc_sets", type=int, default=1, help="sets per problem that a
 ap.add_argument("--max_prompt", type=int, default=28000)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--out", required=True)
+ap.add_argument("--problems", help="problem list (default data/problems.json)")
+ap.add_argument("--graded", help="graded candidates (default out/graded_<model>.jsonl)")
 args = ap.parse_args()
 
 from transformers import AutoTokenizer  # noqa: E402
 
 here = os.path.dirname(os.path.abspath(__file__))
-probs = {p["pid"]: p for p in json.load(open(os.path.join(here, "data/problems.json")))}
+probs = {p["pid"]: p for p in json.load(open(args.problems or os.path.join(here, "data/problems.json"), encoding="utf-8"))}
 tok = AutoTokenizer.from_pretrained(MODELS[args.model])
 by = collections.defaultdict(list)
-for r in load_jsonl(os.path.join(here, f"out/graded_{args.model}.jsonl")):
+for r in load_jsonl(args.graded or os.path.join(here, f"out/graded_{args.model}.jsonl")):
     if r["key"] is not None:          # drop truncated candidates (no final answer): trivially rejectable
         by[r["pid"]].append(r)
 rng = random.Random(args.seed)
@@ -45,7 +47,10 @@ for item in args.plan.split(","):
     elig = []
     for pid, rs in sorted(by.items()):
         source = probs[pid]["source"]
-        if (src == "math500") != (source == "math500"):
+        if src in ("math500", "comp"):
+            if (src == "math500") != (source == "math500"):
+                continue
+        elif source != src:               # any other plan source (queue 26 pools) matches its source exactly
             continue
         plen = len(tok(probs[pid]["problem"])["input_ids"])
         lmax = min(4096, (args.max_prompt - plen - 300 - 8 * N) // N)
