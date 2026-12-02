@@ -77,8 +77,13 @@ def main():
     rows = load_duels(args.duels or HERE / f"out/e6_duels/e6_{args.model}.jsonl")
     sets = {s["set_id"]: s for s in B.load(args.data / f"e1_sets_{args.model}.jsonl")}
     calls = B.load_calls(args.calls or args.data / f"e1_direct_{args.model}.jsonl")
-    first, d, h, tokens = duel_table(rows)
+    per_set, stats, h = duel_per_set(sets, calls, rows)
+    report(args, per_set, stats, h, rows)
 
+
+def duel_per_set(sets, calls, rows):
+    """Cross-fitted accuracy of every duel and listwise rule on every set: (per_set, fitted parameters, h)."""
+    first, d, h, tokens = duel_table(rows)
     per_set, stats = {}, collections.defaultdict(list)
     for g, N in sorted({(B.group(s), s["N"]) for s in sets.values()}):
         S = [s for s in sets.values() if B.group(s) == g and s["N"] == N and s["set_id"] in d
@@ -127,7 +132,10 @@ def main():
                        "list-ours3": B.accuracy(B.fused(lin, ev), s),
                        "duel-tokens": tokens[sid], "list3-tokens": sum(r["n_prompt"] for r in R)}
                 per_set[sid] = dict(res, pid=s["pid"], group=(g, N))
+    return per_set, stats, h
 
+
+def report(args, per_set, stats, h, rows):
     methods = ["majority", "duel-only", "duel-one-order", "duel-ours", "list-raw1", "list-vote3", "list-ours1", "list-ours3"]
     title = args.model if not args.label else f"{args.label} 评 {args.model} 的候选"
     lines = [f"# E6 位置平衡的答案对决 · {title} · direct", "",
