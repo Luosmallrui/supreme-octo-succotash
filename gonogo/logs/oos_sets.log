@@ -1,0 +1,19 @@
+{
+ "math_train:N4": {
+  "eligible_problems_used": 120,
+  "sets": 120
+ },
+ "math_train:N8": {
+  "eligible_problems_used": 120,
+  "sets": 120
+ },
+ "aime_old:N4": {
+  "eligible_problems_used": 120,
+  "sets": 120
+ },
+ "aime_old:N8": {
+  "eligible_problems_used": 120,
+  "sets": 120
+ }
+}
+480 sets

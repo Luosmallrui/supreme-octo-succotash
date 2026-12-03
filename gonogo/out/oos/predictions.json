@@ -1,0 +1,187 @@
+{
+ "registered_plan": "out/oos/oos_plan.md",
+ "n_sets": {
+  "aime_old N=4": 120,
+  "aime_old N=8": 120,
+  "math_train N=4": 120,
+  "math_train N=8": 120
+ },
+ "n_problems": {
+  "math_train": 155,
+  "aime_old": 173
+ },
+ "M_by_pool_N": {
+  "aime_old N=4": {
+   "M": 0.5958333333333333,
+   "rho": 1.4742268041237112,
+   "sets": 120
+  },
+  "aime_old N=8": {
+   "M": 0.6791666666666667,
+   "rho": 2.116883116883117,
+   "sets": 120
+  },
+  "math_train N=4": {
+   "M": 0.7979166666666667,
+   "rho": 3.9484536082474238,
+   "sets": 120
+  },
+  "math_train N=8": {
+   "M": 0.8385416666666666,
+   "rho": 5.193548387096773,
+   "sets": 120
+  }
+ },
+ "pools": {
+  "math_train": {
+   "M": 0.8182291666666667,
+   "rho": 4.5014326647564475,
+   "cells": {
+    "one call": {
+     "gain_hat": -14.1739149872302,
+     "gain_hat_ci_e1": [
+      -18.174888089119793,
+      -10.137548673735678
+     ],
+     "sign": "-",
+     "decisive": "-",
+     "decisive_by_gain_ci": "-"
+    },
+    "3-order vote": {
+     "gain_hat": -11.287433520639704,
+     "gain_hat_ci_e1": [
+      -16.024982177466146,
+      -6.658130752846355
+     ],
+     "sign": "-",
+     "decisive": "-",
+     "decisive_by_gain_ci": "-"
+    },
+    "listwise posterior": {
+     "gain_hat": -1.1487902996741919,
+     "gain_hat_ci_e1": [
+      -4.07714125308724,
+      1.563847833904947
+     ],
+     "sign": "-",
+     "decisive": "",
+     "decisive_by_gain_ci": ""
+    },
+    "duel posterior": {
+     "gain_hat": 2.6255279743387887,
+     "gain_hat_ci_e1": [
+      -0.7565255283424485,
+      5.967499222438796
+     ],
+     "sign": "+",
+     "decisive": "",
+     "decisive_by_gain_ci": ""
+    },
+    "thinking one call": {
+     "gain_hat": 9.794235578369435,
+     "gain_hat_ci_e1": [
+      7.400728622449219,
+      12.03714692104166
+     ],
+     "sign": "+",
+     "decisive": "+",
+     "decisive_by_gain_ci": "+"
+    }
+   }
+  },
+  "aime_old": {
+   "M": 0.6375,
+   "rho": 1.7586206896551722,
+   "cells": {
+    "one call": {
+     "gain_hat": -4.142710493637497,
+     "gain_hat_ci_e1": [
+      -8.083215779843746,
+      -0.06044761106249978
+     ],
+     "sign": "-",
+     "decisive": "-",
+     "decisive_by_gain_ci": "-"
+    },
+    "3-order vote": {
+     "gain_hat": -1.803715963207611,
+     "gain_hat_ci_e1": [
+      -6.893643918187497,
+      3.181721309531253
+     ],
+     "sign": "-",
+     "decisive": "",
+     "decisive_by_gain_ci": ""
+    },
+    "listwise posterior": {
+     "gain_hat": 3.2053021065366045,
+     "gain_hat_ci_e1": [
+      -0.2797056204062482,
+      6.9503746375625
+     ],
+     "sign": "+",
+     "decisive": "",
+     "decisive_by_gain_ci": ""
+    },
+    "duel posterior": {
+     "gain_hat": 10.57527219832553,
+     "gain_hat_ci_e1": [
+      5.988898971000001,
+      15.499736584499999
+     ],
+     "sign": "+",
+     "decisive": "+",
+     "decisive_by_gain_ci": "+"
+    },
+    "thinking one call": {
+     "gain_hat": 22.172063026474135,
+     "gain_hat_ci_e1": [
+      18.196127535000002,
+      26.0312578551875
+     ],
+     "sign": "+",
+     "decisive": "+",
+     "decisive_by_gain_ci": "+"
+    }
+   }
+  }
+ },
+ "difference_low_minus_high": {
+  "one call": {
+   "diff_hat": 10.031204493592703,
+   "ci_e1": [
+    8.611466552337241,
+    11.539683944407553
+   ]
+  },
+  "3-order vote": {
+   "diff_hat": 9.483717557432094,
+   "ci_e1": [
+    7.616562992009116,
+    11.459601140055991
+   ]
+  },
+  "listwise posterior": {
+   "diff_hat": 4.354092406210796,
+   "ci_e1": [
+    2.9766786344830733,
+    5.93263798933073
+   ]
+  },
+  "duel posterior": {
+   "diff_hat": 7.949744223986741,
+   "ci_e1": [
+    6.034302517871097,
+    9.974550961037762
+   ]
+  },
+  "thinking one call": {
+   "diff_hat": 12.3778274481047,
+   "ci_e1": [
+    10.65066569004297,
+    14.119325409772136
+   ]
+  }
+ },
+ "sets_sha256": "cfd39ec7203a1802e9d55607ad4b268306c8a7dae29fbc5f53d600b2b3b17723"
+}

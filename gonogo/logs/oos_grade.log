@@ -1,0 +1,2 @@
+math_train {'problems': 600, 'samples': 10584, 'valid': 8272, 'correct': 6197, 'elig_N4': 127, 'elig_N8': 70, 'elig_N16': 26, 'elig_N32': 2} sample_acc=0.749
+aime_old {'problems': 400, 'samples': 11480, 'valid': 8525, 'correct': 3474, 'elig_N4': 200, 'elig_N8': 155, 'elig_N16': 88, 'elig_N32': 2} sample_acc=0.408
