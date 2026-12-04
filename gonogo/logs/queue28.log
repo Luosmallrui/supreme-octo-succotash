@@ -1,0 +1,12 @@
+[2026-12-04T19:26:24+08:00] queue 28 from /data/home/202412012250/supreme-octo-succotash/gonogo, working directory /tmp/queue28.Z2mZ54
+[2026-12-04T19:26:31+08:00] plan committed at d3f0552 2026-12-04T06:26:12-05:00
+[2026-12-04T19:26:33+08:00] design check and analysis selftest passed
+[2026-12-04T19:26:33+08:00] waiting for queue 27 to end
+[2026-12-04T19:36:33+08:00] waiting for queue 27 to end
+[2026-12-04T19:46:33+08:00] waiting for queue 27 to end
+[2026-12-04T19:56:33+08:00] SELFTEST qwen3-8b
+carrier_run selftest qwen3-8b: PASS
+[2026-12-04T19:57:28+08:00] START qwen3-8b
+Verified 944 prompts
+[2026-12-04T20:12:44+08:00] OK qwen3-8b
+[2026-12-04T20:12:44+08:00] QUEUE28_GPU_DONE

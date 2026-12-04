@@ -497,7 +497,7 @@ PYTHONUTF8=1 python api_select.py $DS --max-in-m 12 2>&1 | tee -a logs/carrier_d
 QW="--exp carrier --model qwen/qwen3-32b --tag qwen3-32b --mode direct --base-url https://openrouter.ai/api/v1 \
     --key-file $S/openrouter.txt --provider deepinfra --prefill --prefill-style plain --effort omit --forced-effort omit \
     --logprobs off --temperature 0 --max-tokens 16 --max-tokens-param max_tokens --lenient --follow-up \
-    --extra-body {\"reasoning\":{\"enabled\":false}} --concurrency 2 --cands $S/gonogo/out/graded_qwen3-8b.jsonl"
+    --extra-body {\"reasoning\":{\"enabled\":false}} --concurrency 2 --max-in-m 12 --cands $S/gonogo/out/graded_qwen3-8b.jsonl"
 PYTHONUTF8=1 python api_select.py $QW --selftest
 PYTHONUTF8=1 python api_select.py $QW 2>&1 | tee -a logs/carrier_qwen3-32b.log
 ```

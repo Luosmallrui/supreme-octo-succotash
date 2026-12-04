@@ -1,0 +1,13 @@
+carrier_design selftest: PASS
+sha256 0d26580139c1e2557e0980f49c71834d11cb057a67a7c92489346a3971a90680  rebuild identical
+944 prompts in 236 blocks {'both_correct_pair': 106, 'one_correct_pair': 130}; 236 complete 2x2
+changed header lines per prompt (arm, count): {('seq', 2): 2, ('seq', 3): 3, ('seq', 4): 14, ('seq', 5): 46, ('seq', 6): 121, ('seq', 7): 174, ('seq', 8): 112, ('word', 8): 472}
+word use over blocks: min 102, max 135 of 236
+prompt size ~6.08M tokens (chars/4)
+carrier_design check: PASS
+label + slot: CARRIER MATCH (label=L: G=True,G0=True,C1=True; slot=S: G=True,C2=True; C3=True) | L: D_SEQ +64.1 D_WORD +5.4 rho 0.08; S: D_SEQ +66.4 D_WORD +56.6 rho 0.85 -> ok
+fix also removes slot primacy: NO MATCH (label=L: G=True,G0=True,C1=True; slot=S: G=True,C2=False; C3=False) | L: D_SEQ +64.1 D_WORD +5.4 rho 0.08; S: D_SEQ +61.6 D_WORD +3.6 rho 0.06 -> ok
+label bias moves to the first word: NO MATCH (label=L: G=True,G0=True,C1=False; slot=S: G=True,C2=True; C3=False) | L: D_SEQ +70.4 D_WORD +65.1 rho 0.92; S: D_SEQ +66.4 D_WORD +56.6 rho 0.85 -> ok
+slot judge misses rows, fallback: CARRIER MATCH (label=L: G=True,G0=True,C1=True; slot=F: G=True,C2=True; C3=True) | L: D_SEQ +64.1 D_WORD +5.4 rho 0.08; S: D_SEQ +61.7 D_WORD +63.3 rho 1.03; F: D_SEQ +66.4 D_WORD +56.6 rho 0.85 -> ok
+label judge misses rows: NO MATCH (label=L: G=False,G0=False,C1=False; slot=S: G=True,C2=True; C3=False) | L: D_SEQ +61.7 D_WORD +63.3 rho 1.03; S: D_SEQ +66.4 D_WORD +56.6 rho 0.85 -> ok
+carrier_analyze selftest: PASS
