@@ -1,0 +1,27 @@
+[2026-12-04T12:04:52+08:00] queue 27 from /data/home/202412012250/supreme-octo-succotash/gonogo, working directory /tmp/queue27.xMARJJ
+[2026-12-04T12:04:59+08:00] plan committed at 8ac2250 2026-12-03T23:04:37-05:00
+[2026-12-04T12:05:11+08:00] SELFTEST mask qwen3-8b
+[2026-12-04T12:05:28+08:00] START mask qwen3-8b
+Verified 944 layouts x 5 masks
+[2026-12-04T14:38:00+08:00] OK mask qwen3-8b
+[2026-12-04T14:38:00+08:00] SELFTEST swap qwen3-8b
+[2026-12-04T14:38:20+08:00] START swap qwen3-8b
+Verified 2976 swap prompts
+[2026-12-04T16:01:12+08:00] OK swap qwen3-8b
+MASK qwen3-8b: complete=True G2=True M1=True M2=False M3=False
+SWAP qwen3-8b: sets=372 incomplete=0 S1=False S2=False P1=True
+[2026-12-04T16:12:35+08:00] SELFTEST mask llama-3.1-8b-instruct
+[2026-12-04T16:12:58+08:00] START mask llama-3.1-8b-instruct
+Verified 944 layouts x 5 masks
+[2026-12-04T18:22:50+08:00] OK mask llama-3.1-8b-instruct
+[2026-12-04T18:22:50+08:00] SELFTEST swap llama-3.1-8b-instruct
+[2026-12-04T18:23:09+08:00] START swap llama-3.1-8b-instruct
+Verified 2976 swap prompts
+[2026-12-04T19:36:45+08:00] OK swap llama-3.1-8b-instruct
+[2026-12-04T19:36:46+08:00] Llama bf16 causal choices agree with stored float32 E4 in 0.9492 of layouts
+MASK llama-3.1-8b-instruct: complete=True G2=True M1=True M2=False M3=True
+SWAP llama-3.1-8b-instruct: sets=372 incomplete=0 S1=True S2=True P1=True
+qwen3-8b: G=pass M1=pass M2=FAIL M3=FAIL S1=FAIL S2=FAIL P1=pass
+llama-3.1-8b-instruct: G=pass M1=pass M2=FAIL M3=pass S1=pass S2=pass P1=pass
+CARRIER THESIS (qwen3-8b: G=pass,M1=pass,M2=FAIL,M3=FAIL,S1=FAIL,S2=FAIL; llama-3.1-8b-instruct replicates=no)
+[2026-12-04T19:48:11+08:00] QUEUE27_DONE

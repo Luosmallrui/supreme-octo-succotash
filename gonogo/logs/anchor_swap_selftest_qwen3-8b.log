@@ -1,0 +1,16 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 113.78it/s]
+set math500-128/swap1: 2718 tokens, layers [9, 18, 27, 36], features (4, 6, 4096) float16
+   math500-128/swap1/s1/a1 1.0
+   math500-128/swap1/s1/a2 0.9999
+   math500-128/swap1/s1/b1 1.0
+   math500-128/swap1/s1/b2 1.0
+   math500-128/swap1/s2/a1 0.9999
+   math500-128/swap1/s2/a2 0.9999
+   math500-128/swap1/s2/b1 1.0
+   math500-128/swap1/s2/b2 1.0
+[1] context blocks c2..c7 token-identical in all 8 prompts: True
+[2] last token of a block decodes to '\n\n'
+[3] digit mass min 1.000 (must be > 0.5)
+[4] stock forward vs explicit causal mask: max |dp| = 2.84e-08 (must be < 2e-2)
+SELFTEST PASSED

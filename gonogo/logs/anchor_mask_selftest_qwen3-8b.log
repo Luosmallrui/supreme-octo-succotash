@@ -1,0 +1,13 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 132.52it/s]
+selftest prompt math500-N8-math500-246-s0/one_correct_pair/10: 2718 tokens, block lengths [317, 257, 438, 341, 315, 294, 312, 298]
+[1] explicit causal mask vs stock forward: max |dp| = 0.00e+00 (digit mass 1.000)
+[2] causal   seq    reversed order: max |dp| over labels = 0.966
+[2] isolated seq    reversed order: max |dp| over labels = 0.231
+[2] anchor_only seq    reversed order: max |dp| over labels = 0.973
+[2] no_anchor seq    reversed order: max |dp| over labels = 0.818
+[2] no_second seq    reversed order: max |dp| over labels = 0.992
+[3] mask pattern sanity (isolated, bidir, causal, queue 27 masks): ok
+[4] anchor_only scramble block 2: relative change of blocks 3.. = 0.00e+00 (must be < 0.01); causal 5.16e-01 (must be > 0.05) ok
+[4] no_anchor   scramble block 1: relative change of blocks 2.. = 0.00e+00 (must be < 0.01); causal 6.98e-01 (must be > 0.05) ok
+[4] no_second   scramble block 2: relative change of blocks 3.. = 0.00e+00 (must be < 0.01); causal 6.83e-01 (must be > 0.05) ok

@@ -1,0 +1,6 @@
+A(1) +35.16, A(2) -0.64, S1 True, S2 True; probe AUROC slot 1 [1.0, 1.0], slot 2 [0.49868599554158805, 0.5238446645624416], P1 True
+mask: M1 True M2 True M3 True, retention S 1.00, D 0.90, no-anchor 0.23; G2 True, complete True
+fake: G=pass M1=pass M2=pass M3=pass S1=pass S2=pass P1=pass
+ANCHOR THESIS (fake: G=pass,M1=pass,M2=pass,M3=pass,S1=pass,S2=pass; )
+counting judge: A(1) +35.97, A(2) +35.42, S1 True, S2 False
+SELFTEST PASSED

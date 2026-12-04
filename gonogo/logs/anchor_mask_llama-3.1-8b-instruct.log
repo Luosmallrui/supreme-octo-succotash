@@ -1,0 +1,41 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 138.77it/s]
+llama-3.1-8b-instruct on qwen3-8b layouts: 944 x 5 conditions, 0 already saved
+1/944 prompts, 7s
+26/944 prompts, 167s
+51/944 prompts, 348s
+76/944 prompts, 553s
+101/944 prompts, 788s
+126/944 prompts, 970s
+151/944 prompts, 1205s
+176/944 prompts, 1391s
+201/944 prompts, 1623s
+226/944 prompts, 1834s
+251/944 prompts, 2015s
+276/944 prompts, 2253s
+301/944 prompts, 2492s
+326/944 prompts, 2721s
+351/944 prompts, 2913s
+376/944 prompts, 3133s
+401/944 prompts, 3365s
+426/944 prompts, 3623s
+451/944 prompts, 3814s
+476/944 prompts, 4002s
+501/944 prompts, 4172s
+526/944 prompts, 4363s
+551/944 prompts, 4571s
+576/944 prompts, 4761s
+601/944 prompts, 4944s
+626/944 prompts, 5158s
+651/944 prompts, 5347s
+676/944 prompts, 5546s
+701/944 prompts, 5720s
+726/944 prompts, 5930s
+751/944 prompts, 6120s
+776/944 prompts, 6286s
+801/944 prompts, 6495s
+826/944 prompts, 6692s
+851/944 prompts, 6903s
+876/944 prompts, 7177s
+901/944 prompts, 7413s
+926/944 prompts, 7635s

@@ -1,0 +1,64 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 122.24it/s]
+qwen3-8b: 372 sets, 2976 prompts, 0 already saved, 2976 to run
+1/2976 prompts, 2s
+51/2976 prompts, 102s
+101/2976 prompts, 206s
+151/2976 prompts, 355s
+201/2976 prompts, 492s
+251/2976 prompts, 641s
+301/2976 prompts, 762s
+351/2976 prompts, 883s
+401/2976 prompts, 975s
+451/2976 prompts, 1112s
+501/2976 prompts, 1196s
+551/2976 prompts, 1314s
+601/2976 prompts, 1415s
+651/2976 prompts, 1530s
+701/2976 prompts, 1611s
+751/2976 prompts, 1668s
+801/2976 prompts, 1704s
+851/2976 prompts, 1779s
+901/2976 prompts, 1898s
+951/2976 prompts, 1981s
+1001/2976 prompts, 2060s
+1051/2976 prompts, 2120s
+1101/2976 prompts, 2196s
+1151/2976 prompts, 2299s
+1201/2976 prompts, 2392s
+1251/2976 prompts, 2445s
+1301/2976 prompts, 2523s
+1351/2976 prompts, 2599s
+1401/2976 prompts, 2685s
+1451/2976 prompts, 2776s
+1501/2976 prompts, 2827s
+1551/2976 prompts, 2868s
+1601/2976 prompts, 2964s
+1651/2976 prompts, 3032s
+1701/2976 prompts, 3144s
+1751/2976 prompts, 3225s
+1801/2976 prompts, 3282s
+1851/2976 prompts, 3367s
+1901/2976 prompts, 3437s
+1951/2976 prompts, 3467s
+2001/2976 prompts, 3562s
+2051/2976 prompts, 3626s
+2101/2976 prompts, 3698s
+2151/2976 prompts, 3782s
+2201/2976 prompts, 3849s
+2251/2976 prompts, 3922s
+2301/2976 prompts, 3974s
+2351/2976 prompts, 4041s
+2401/2976 prompts, 4153s
+2451/2976 prompts, 4229s
+2501/2976 prompts, 4276s
+2551/2976 prompts, 4352s
+2601/2976 prompts, 4433s
+2651/2976 prompts, 4518s
+2701/2976 prompts, 4588s
+2751/2976 prompts, 4663s
+2801/2976 prompts, 4721s
+2851/2976 prompts, 4764s
+2901/2976 prompts, 4844s
+2951/2976 prompts, 4934s
+done in 4963s
