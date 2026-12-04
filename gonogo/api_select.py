@@ -34,6 +34,13 @@ the variable named by --key-env (default OPENAI_API_KEY); it is never printed or
         ordered so that duels sharing the first solution follow one another: the first duel of every such group
         is submitted before the rest, so later ones can hit the provider's prefix cache.
 
+--exp carrier (direct) runs the queue 28 carrier test (carrier_design.py, plan out/carrier/carrier_plan.md): each E2
+        layout with labels 1..8 in slot order (seq) and with order-free word labels (word). Word labels are read like
+        digits: with --prefill at the first generated token, otherwise at the token that opens the last \\boxed{};
+        a token names the label it is a prefix of. p_slot lists the label probabilities in slot order. The
+        pre-fill is carrier_design.PREFILL ("The best solution is Solution **") in both arms.
+        --selftest makes one call per arm and prints only whether a label was read and the mass; it saves nothing.
+
 Outputs are read by the existing analyses:
   E1  out/e1_api-<tag>-<mode>_qwen3-8b.jsonl  -> e1_analyze.py --data out (mode "api-<tag>-<mode>")
   E2  out/e2_position_label/api/e2_<tag>_<mode>.jsonl -> e2_analyze.py --input <file> (model = <tag>)
@@ -61,6 +68,7 @@ sys.path.insert(0, str(HERE))
 from common import PREFILL, build_user_content, last_boxed  # noqa: E402
 from e2_run import make_result as e2_make_result, prefill as e2_prefill, user_prompt as e2_user_prompt  # noqa: E402
 from e6_run import duel_calls  # noqa: E402
+import carrier_design as cd  # noqa: E402
 
 DUEL_SET_FIELDS = ("set_id", "source", "N", "n_answers", "n_a", "n_b")
 
@@ -147,6 +155,38 @@ def first_token_distribution(tokens, n):
     return [x / mass for x in p], mass
 
 
+def word_pairs_first(tokens):
+    """(token, logprob) alternatives at the first non-blank generated token after a pre-fill."""
+    t = next((t for t in tokens or [] if t["token"].strip()), None)
+    if t is None:
+        return []
+    alts = {a["token"]: a["logprob"] for a in t.get("top_logprobs") or []}
+    alts.setdefault(t["token"], t["logprob"])
+    return list(alts.items())
+
+
+def word_pairs_boxed(tokens, text):
+    """(token, logprob) alternatives at the token that holds the first letter inside the last \\boxed{}."""
+    if not tokens or "".join(t["token"] for t in tokens) != text:
+        return []
+    start = max(text.rfind("\\boxed"), text.rfind("\\fbox"))
+    if start < 0:
+        return []
+    brace = text.find("{", start)
+    letter = re.compile(r"[A-Za-z]").search(text, brace + 1) if brace >= 0 else None
+    if letter is None:
+        return []
+    pos = 0
+    for t in tokens:
+        end = pos + len(t["token"])
+        if end > letter.start():
+            break
+        pos = end
+    alts = {a["token"]: a["logprob"] for a in t.get("top_logprobs") or []}
+    alts.setdefault(t["token"], t["logprob"])
+    return list(alts.items())
+
+
 def read_key(key_file, key_env):
     """The key file wins, so a key set for another provider in the environment is never sent here."""
     key = Path(key_file).read_text(encoding="utf-8").strip() if key_file else os.environ.get(key_env, "").strip()
@@ -218,6 +258,10 @@ def build_calls(args, probs, cands):
             random.Random(args.sample_seed).shuffle(keys)
             rows = [r for k in keys[:args.blocks] for r in blocks[k]]
         calls = [(r["request_id"], r["N"], e2_user_prompt(r, probs[r["pid"]], cands), r) for r in rows]
+    elif args.exp == "carrier":
+        rows = load_jsonl(args.input)
+        cd.check_structure(rows)
+        calls = [(r["request_id"], r["N"], cd.prompt(r, probs[r["pid"]], cands), r) for r in rows]
     elif args.exp == "e6":
         sets = load_jsonl(args.input)
         if args.filter:
@@ -267,11 +311,13 @@ def request_body(args, messages, effort, max_tokens, logprobs):
     return body
 
 
-def ask(args, client, prompt, n, prefix=None):
+def ask(args, client, prompt, n, prefix=None, labels=None):
     """One selection: returns dict with choice, choice_gen, p, mass, forced, usage and text fields.
 
     With prefix, the assistant turn is pre-filled (DeepSeek beta prefix completion) and the label is read at
-    the first generated token, as in the local pre-filled runs."""
+    the first generated token, as in the local pre-filled runs. With word labels (--exp carrier, word arm) the
+    choice is a word, p lists the labels in slot order, and words are read as in carrier_design."""
+    words = labels is not None and isinstance(labels[0], str)
     t0 = time.time()
     system = [{"role": "system", "content": args.system}] if getattr(args, "system", "") else []
     messages = system + [{"role": "user", "content": prompt}]
@@ -286,7 +332,11 @@ def ask(args, client, prompt, n, prefix=None):
     ch = js["choices"][0]
     text = ch["message"].get("content") or ""
     lp = (ch.get("logprobs") or {}).get("content")
-    if prefix is not None:
+    if words:
+        choice_gen = cd.word_choice(text, labels, after_prefill=prefix is not None, lenient=args.lenient)
+        pairs = word_pairs_first(lp) if prefix is not None else word_pairs_boxed(lp, text)
+        p, mass = cd.distribution(pairs, labels) if args.logprobs else (None, None)
+    elif prefix is not None:
         m = (PREFILL_LABEL if args.lenient else re.compile(r"\s*(\d+)")).match(text)
         choice_gen = int(m.group(1)) if m and 1 <= int(m.group(1)) <= n else None
         if choice_gen is None and args.lenient:   # the provider ignored the pre-fill and started a new reply
@@ -301,16 +351,16 @@ def ask(args, client, prompt, n, prefix=None):
             m = STATED.match(text)
             choice_gen = int(m.group(1)) if m and 1 <= int(m.group(1)) <= n else None
         p, mass = label_distribution(lp, text, n) if args.logprobs else (None, None)
-    if args.lenient and LABEL_LIST.match(text):
+    if args.lenient and not words and LABEL_LIST.match(text):
         choice_gen = None
     usage = [js.get("usage") or {}]
     forced_text = None
     if p is not None:
-        choice = p.index(max(p)) + 1
+        choice = labels[p.index(max(p))] if words else p.index(max(p)) + 1
     else:
         choice = choice_gen
     if choice is None and (args.mode == "think" or args.follow_up):
-        follow = FOLLOW_UP.format(n=n)
+        follow = cd.WORD_FOLLOW_UP if words else FOLLOW_UP.format(n=n)
         if text.strip():
             messages = system + [{"role": "user", "content": prompt}, {"role": "assistant", "content": text},
                                  {"role": "user", "content": follow}]
@@ -322,7 +372,7 @@ def ask(args, client, prompt, n, prefix=None):
             out["fatal"] = fj.get("fatal", False)
         else:
             forced_text = fj["choices"][0]["message"].get("content") or ""
-            choice = boxed_label(forced_text, n)
+            choice = cd.boxed_word(forced_text, labels) if words else boxed_label(forced_text, n)
             usage.append(fj.get("usage") or {})
         out["forced"] = True
     if js.get("provider"):  # OpenRouter: upstream provider and billed cost
@@ -355,6 +405,10 @@ def make_row(args, settings, meta, got):
             return dict(row, mode=args.mode, choice_label=None, choice_slot=None, choice_candidate=None,
                         correct=False, **meta_out)
         return e2_make_result(row, args.mode, choice, **meta_out)
+    if args.exp == "carrier":
+        row = dict(meta, model=args.tag, cand_model=meta["model"], mode=args.mode)
+        return cd.result(row, choice, choice_gen=got.get("choice_gen"), p_slot=got.get("p"), p_mass=got.get("mass"),
+                         **common)
     if args.exp == "e6":
         return dict(meta, request_id=f"{meta['pid']}/{meta['k_a']}-{meta['k_b']}", model=args.tag,
                     mode=args.mode, p=got.get("p"), p_mass=got.get("mass"), choice=choice,
@@ -423,9 +477,32 @@ def load_done_from(path, settings):
     return done
 
 
+def carrier_selftest(args, settings, calls):
+    """G1 for an API judge: the first call of each arm in call order. Prints readability and mass, never a choice."""
+    client = Client(args.base_url, read_key(args.key_file, args.key_env), args.timeout, threading.Event())
+    ok = True
+    for arm in cd.ARMS:
+        rid, n, prompt, meta = next(c for c in calls if c[3]["arm"] == arm)
+        got = ask(args, client, prompt, n, cd.PREFILL if args.prefill else None, meta["labels"])
+        if "error" in got:
+            print(f"selftest {arm}: ERROR {got['error'][:200]}", flush=True)
+            ok = False
+            continue
+        read = got.get("choice") is not None
+        mass = got.get("mass")
+        good = read and (mass is None or mass >= 0.5) and (mass is not None or not args.logprobs)
+        ok &= good
+        print(f"selftest {arm} {rid}: label read={read} mass={'-' if mass is None else f'{mass:.4f}'} "
+              f"forced={got['forced']} model={got.get('resolved_model')} prompt_tokens={got['n_prompt']} "
+              f"-> {'ok' if good else 'FAIL'}", flush=True)
+    print(f"carrier API selftest {args.tag}: {'PASS' if ok else 'FAIL'} (settings {settings})", flush=True)
+    if not ok:
+        sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--exp", choices=("e1", "e2", "e6"), required=True)
+    ap.add_argument("--exp", choices=("e1", "e2", "e6", "carrier"), required=True)
     ap.add_argument("--model", required=True, help="API model ID, e.g. gpt-5.4-mini")
     ap.add_argument("--tag", help="short judge name in outputs (default: the model ID)")
     ap.add_argument("--mode", choices=("direct", "think"), required=True)
@@ -473,6 +550,8 @@ def main():
                     help="re-run saved rows whose reply opens with a list of labels but was read as a choice")
     ap.add_argument("--system-file", type=Path, help="text file sent as a system message before every prompt "
                     "(e.g. a model card's recommended system prompt)")
+    ap.add_argument("--selftest", action="store_true",
+                    help="--exp carrier: one call per arm; print only whether a label was read and its mass; save nothing")
     ap.add_argument("--extra-body", default="", help="JSON merged into every request body, e.g. '{\"enable_thinking\": false}'")
     args = ap.parse_args()
     if args.prefill and args.mode != "direct":
@@ -484,11 +563,15 @@ def main():
     args.tag = args.tag or (args.model + ("-prefill" if args.prefill else ""))
     if args.input is None:
         args.input = HERE / ("out/e2_position_label/manifest_qwen3-8b.jsonl" if args.exp == "e2"
+                             else "out/carrier/carrier_manifest.jsonl" if args.exp == "carrier"
                              else "out/e1_sets_qwen3-8b.jsonl")
-    if args.exp == "e6" and args.mode != "direct":
-        ap.error("--exp e6 is direct only")
+    if args.exp in ("e6", "carrier") and args.mode != "direct":
+        ap.error(f"--exp {args.exp} is direct only")
+    if args.selftest and args.exp != "carrier":
+        ap.error("--selftest is for --exp carrier")
     if args.out is None:
         args.out = HERE / (f"out/e2_position_label/api/e2_{args.tag}_{args.mode}.jsonl" if args.exp == "e2"
+                           else f"out/carrier/carrier_{args.tag}_{args.mode}.jsonl" if args.exp == "carrier"
                            else f"out/e6_duels/e6_api-{args.tag}_qwen3-8b.jsonl" if args.exp == "e6"
                            else f"out/e1_api-{args.tag}-{args.mode}_qwen3-8b.jsonl")
     settings = dict(base_url=args.base_url, model=args.model, mode=args.mode, effort=args.effort,
@@ -499,6 +582,8 @@ def main():
         settings["prefill"] = True
     if args.prefill and args.prefill_style != "beta":
         settings["prefill_style"] = args.prefill_style
+    if args.prefill and args.exp == "carrier":
+        settings["prefill_text"] = cd.PREFILL
     for k in ("lenient", "follow_up"):
         if getattr(args, k):
             settings[k] = True
@@ -517,6 +602,9 @@ def main():
     calls = build_calls(args, probs, cands)
     if len({c[0] for c in calls}) != len(calls):
         sys.exit("duplicate request IDs in the selected calls")
+    if args.selftest:
+        carrier_selftest(args, settings, calls)
+        return
     done = load_done(args.out, settings, args.redo_lists)
     for path in args.done_from:
         if path.resolve() == args.out.resolve():
@@ -549,8 +637,9 @@ def main():
         try:
             prefix = None
             if args.prefill:
-                prefix = e2_prefill(meta["task"]) if args.exp == "e2" else PREFILL["A"]
-            got = ask(args, client, prompt, n, prefix)
+                prefix = (e2_prefill(meta["task"]) if args.exp == "e2" else cd.PREFILL if args.exp == "carrier"
+                          else PREFILL["A"])
+            got = ask(args, client, prompt, n, prefix, meta["labels"] if args.exp == "carrier" else None)
         except Exception as e:  # recorded and retried on the next start
             got = dict(error=f"exception: {e!r}", forced=False, n_prompt=0, n_cached=0, n_out=0, n_reason=0,
                        latency=None)

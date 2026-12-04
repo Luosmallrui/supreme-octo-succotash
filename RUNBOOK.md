@@ -467,6 +467,57 @@ Then commit:
 - `gonogo/out/anchor/{mask_*.jsonl,swap_*.jsonl,*.json,report_*.md}` (not `feats_*`);
 - `gonogo/logs/{queue27,anchor_*}.log`.
 
+## Queue 28: carrier-matched correction (word labels)
+
+Plan and decision rule: `gonogo/out/carrier/carrier_plan.md`, registered before any data. This is the one API test of the CARRIER branch of queue 27. Its verdict is `CARRIER MATCH` or `NO MATCH`. No experiment is added afterwards.
+
+Every E2 layout is asked twice: once with labels 1–8 in slot order (SEQ, the E2 prompt word for word except the label order) and once with order-free word labels that travel with the candidates (WORD). The manifest is `out/carrier/carrier_manifest.jsonl`: 944 prompts per judge, built by `carrier_design.py build` (seed 20261205, sha256 `0d265801…`). `carrier_design.py check` rebuilds it and compares every prompt line by line with E2 and SEQ.
+
+Judges:
+- **deepseek-flash** (label carrier, primary): run from the workstation, off-peak, with E2's settings.
+- **Qwen3-8B** (slot carrier, primary): GPU queue 28, after queue 27.
+- **qwen3-32b** on OpenRouter (secondary; slot fallback): only if the credit allows.
+
+Every judge passes a selftest first; it prints whether a label was read and its mass, never a choice.
+
+```bash
+# GPU part (waits for queue 27 to end)
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q28 "bash $Q/run_queue28.sh >>$Q/logs/queue28.log 2>&1"
+```
+
+```bash
+# API judges, from the local clone's gonogo/ (the graded candidates and the keys stay in the snapshot folder)
+S=/c/Users/DELL/Downloads/attention/attention
+DS="--exp carrier --model deepseek-flash --mode direct --prefill --top-logprobs 20 --max-tokens-param max_tokens \
+    --base-url https://api.deepseek.com --key-file $S/deepseek.txt --cands $S/gonogo/out/graded_qwen3-8b.jsonl"
+PYTHONUTF8=1 python api_select.py $DS --selftest
+PYTHONUTF8=1 python api_select.py $DS --max-in-m 12 2>&1 | tee -a logs/carrier_deepseek.log
+# secondary judge, E2's OpenRouter settings
+QW="--exp carrier --model qwen/qwen3-32b --tag qwen3-32b --mode direct --base-url https://openrouter.ai/api/v1 \
+    --key-file $S/openrouter.txt --provider deepinfra --prefill --prefill-style plain --effort omit --forced-effort omit \
+    --logprobs off --temperature 0 --max-tokens 16 --max-tokens-param max_tokens --lenient --follow-up \
+    --extra-body {\"reasoning\":{\"enabled\":false}} --concurrency 2 --cands $S/gonogo/out/graded_qwen3-8b.jsonl"
+PYTHONUTF8=1 python api_select.py $QW --selftest
+PYTHONUTF8=1 python api_select.py $QW 2>&1 | tee -a logs/carrier_qwen3-32b.log
+```
+
+Both arms pre-fill `The best solution is Solution **` (`carrier_design.PREFILL`). E2's pre-fill ends in a lone blank token, after which Qwen3 answers a word-label prompt with an ordinal digit; see the plan's "预填" section.
+
+Once all judges are in:
+
+```bash
+python carrier_analyze.py analyze --judge deepseek-flash-prefill=out/carrier/carrier_deepseek-flash-prefill_direct.jsonl \
+    --judge qwen3-8b=out/carrier/carrier_qwen3-8b_direct.jsonl \
+    --e2 deepseek-flash-prefill=out/e2_position_label/api/e2_deepseek-flash-prefill_direct.jsonl \
+    --e2 qwen3-8b=out/e2_position_label/e2_direct_qwen3-8b.jsonl \
+    --json out/carrier/carrier_result.json --output out/carrier/report_carrier.md
+```
+
+Add `--judge qwen3-32b=…` and `--e2 qwen3-32b=…` if it ran. Then commit:
+- `gonogo/out/carrier/{carrier_*_direct.jsonl,carrier_result.json,report_carrier.md}`;
+- `gonogo/logs/{queue28,carrier_*}.log`.
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.
