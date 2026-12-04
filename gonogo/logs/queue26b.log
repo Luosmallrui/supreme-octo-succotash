@@ -1,0 +1,17 @@
+[2026-12-03T11:01:55+08:00] queue 26 phase B from /data/home/202412012250/supreme-octo-succotash/gonogo, working directory /tmp/queue26b.DpA2Ij
+[2026-12-03T11:02:02+08:00] predictions committed at 336972a 2026-12-02T22:01:46-05:00
+[2026-12-03T11:02:02+08:00] START smoke
+direct smoke: 8 calls, 8 read, mean label mass 1.000, forced 0
+think smoke: 3 calls, 3 read, mean label mass 1.000, forced 0
+duels smoke: 16 calls, 16 read, mean label mass 1.000, forced 0
+[2026-12-03T11:07:26+08:00] START direct
+direct: 1440 of 1440 calls read, forced 0.0%
+[2026-12-03T11:28:35+08:00] OK direct
+[2026-12-03T11:28:35+08:00] START duels
+duels: 3710 of 3710 covered, 3710 rows
+[2026-12-03T11:42:08+08:00] OK duels
+[2026-12-03T11:42:08+08:00] START think
+think: 1440 of 1440 calls read, forced 9.7%
+[2026-12-03T17:22:06+08:00] OK think
+[2026-12-03T17:24:04+08:00] OOS PASS a=pass(+8.2, CI +0.9..+15.3) b=pass(6 decisive, 0 wrong sign, 0 wrong CI) c=pass(10/10 consistent)
+[2026-12-03T17:24:04+08:00] QUEUE26B_DONE
