@@ -447,6 +447,26 @@ tmux new-session -d -s attention_q26b "bash $Q/run_queue26b.sh >>$Q/logs/queue26
 
 Commit `gonogo/out/oos/{report_oos.md,oos_results.json,direct_qwen3-8b.jsonl,duels_qwen3-8b.jsonl,think_qwen3-8b.jsonl}` and `gonogo/logs/{queue26b,oos_*}.log`.
 
+## Queue 27: is comparison anchored on block 1?
+
+Plan and decision rule: `gonogo/out/anchor/anchor_plan.md`, registered before any data. It decides the paper's thesis: `ANCHOR THESIS` or `CARRIER THESIS`. The plan's verdict is final. No experiment is added afterwards, except the one registered API test in the CARRIER branch.
+
+There are three parts. Judges are Qwen3-8B (primary) and Llama-3.1-8B-Instruct, both in bf16.
+- **Part M** (`e4_run.py`, new masks `anchor_only`, `no_anchor` and `no_second`). It reads the 944 E2 layouts under five masks; causal and isolated are re-run. Gate G2: the re-run must reproduce the stored E4 choices, at least 98% for Qwen3-8B and at least 90% for Llama in bf16 against the stored float32 rows. If Llama misses that, the queue re-runs part M for Llama in float32 on the 520 one-correct layouts (about 7–8 h).
+- **Part S** (`anchor_swap.py`). It runs 372 block-1 swap sets with a slot-2 control: 2,976 unmodified forward passes. The sets are `out/anchor/swap_sets_qwen3-8b.jsonl`, built locally and committed with the plan.
+- **Part P**. A linear probe runs on the part-S hidden states. They are kept in `out/anchor/feats_<judge>/`, about 0.6 GB per judge. Do not commit them.
+
+Before each part, every judge passes a selftest: the explicit causal mask equals the stock forward, and the scramble test shows the new masks hide exactly the intended block. `run_queue27.sh` refuses to start unless the plan, the sets, `anchor_analyze.py` and `anchor_swap.py` are committed, unchanged, and on `origin/main`. The run takes about 4–5 h. It ends with the verdict line from `anchor_analyze.py verdict` and `QUEUE27_DONE`. Do not analyse the outputs by hand before the registered analysis has run.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q27 "bash $Q/run_queue27.sh >>$Q/logs/queue27.log 2>&1"
+```
+
+Then commit:
+- `gonogo/out/anchor/{mask_*.jsonl,swap_*.jsonl,*.json,report_*.md}` (not `feats_*`);
+- `gonogo/logs/{queue27,anchor_*}.log`.
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.

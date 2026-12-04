@@ -103,16 +103,20 @@ def position_ids(bounds, length, shared, align="left"):
     return pos
 
 
-MASKS = ("causal", "isolated", "bidir")
+MASKS = ("causal", "isolated", "bidir", "anchor_only", "no_anchor", "no_second")
 
 
 def allowed(blk_q, blk_k, q_idx, k_idx, mask):
     """Boolean attention pattern for query rows q_idx and key columns k_idx (True = may attend).
 
-    causal    standard causal attention
-    isolated  no attention between different candidate blocks
-    bidir     candidate blocks attend to every other candidate block in both directions (PINE-style inter-document
-              attention); attention within a block, and everything outside the blocks, stays causal
+    causal       standard causal attention
+    isolated     no attention between different candidate blocks
+    bidir        candidate blocks attend to every other candidate block in both directions (PINE-style inter-document
+                 attention); attention within a block, and everything outside the blocks, stays causal
+    Queue 27 (out/anchor/anchor_plan.md), all causal, block-to-block attention restricted:
+    anchor_only  a block attends to block 1 (index 0) and to no other earlier block
+    no_anchor    a block attends to every earlier block except block 1
+    no_second    a block attends to every earlier block except block 2 (index 1): control for no_anchor
     """
     if mask not in MASKS:
         raise ValueError(f"Unknown mask {mask}")
@@ -123,6 +127,12 @@ def allowed(blk_q, blk_k, q_idx, k_idx, mask):
         ok = ok & ~cross
     elif mask == "bidir":
         ok = ok | cross
+    elif mask == "anchor_only":
+        ok = ok & ~(cross & (bk != 0))
+    elif mask == "no_anchor":
+        ok = ok & ~(cross & (bk == 0))
+    elif mask == "no_second":
+        ok = ok & ~(cross & (bk == 1))
     return ok
 
 
@@ -210,6 +220,20 @@ class Selector:
         mass = float(p.sum())
         return (p / mass).tolist(), mass
 
+    def block_end_states(self, ids, bounds, mask_kind):
+        """Final-layer hidden state (float32, CPU) at the last token of each block, under the given mask."""
+        torch = self.torch
+        L = len(ids)
+        with torch.no_grad():
+            STATE["mask"] = additive_mask(block_ids(bounds, L), mask_kind, self.dtype, self.device)
+            try:
+                out = self.model.model(input_ids=torch.tensor([ids], device=self.device),
+                                       position_ids=torch.arange(L, device=self.device)[None], use_cache=False)
+            finally:
+                STATE["mask"] = None
+        ends = torch.as_tensor([b - 1 for b in bounds[1:]], device=self.device)
+        return out.last_hidden_state[0, ends].float().cpu()
+
 
 def run_rows(sel, rows, probs, cands, sink, done, conditions=CONDITIONS, judge=None):
     t0 = time.time()
@@ -247,10 +271,49 @@ def pattern_ok():
     iso = allowed(blk, blk, q, q, "isolated")
     bid = allowed(blk, blk, q, q, "bidir")
     cau = allowed(blk, blk, q, q, "causal")
-    return bool(not iso[5, 3] and iso[5, 1] and iso[8, 3] and iso[6, 4]            # isolated: no block-to-block
-                and bid[3, 5] and bid[5, 3] and not bid[2, 3] and not bid[5, 8]    # bidir: both ways, causal inside
-                and not bid[1, 2] and bid[8, 3]
-                and (cau == (q[None, :] <= q[:, None])).all())
+    ok = bool(not iso[5, 3] and iso[5, 1] and iso[8, 3] and iso[6, 4]              # isolated: no block-to-block
+              and bid[3, 5] and bid[5, 3] and not bid[2, 3] and not bid[5, 8]      # bidir: both ways, causal inside
+              and not bid[1, 2] and bid[8, 3]
+              and (cau == (q[None, :] <= q[:, None])).all())
+    # queue 27 masks on a three-block toy: prefix 0, block 0 = 1-2, block 1 = 3-4, block 2 = 5-6, instruction 7
+    blk = block_ids([1, 3, 5, 7], 8)
+    q = np.arange(8)
+    anc = allowed(blk, blk, q, q, "anchor_only")
+    noa = allowed(blk, blk, q, q, "no_anchor")
+    nos = allowed(blk, blk, q, q, "no_second")
+    causal = q[None, :] <= q[:, None]
+    ok &= bool(anc[5, 1] and not anc[5, 3] and anc[3, 2] and anc[6, 5] and anc[7, 4] and anc[5, 0]
+               and noa[5, 3] and not noa[5, 1] and not noa[3, 2] and noa[7, 1] and noa[5, 0] and noa[2, 1]
+               and not nos[5, 3] and nos[5, 1] and nos[3, 1] and nos[7, 3] and nos[6, 5]
+               and not (anc & ~causal).any() and not (noa & ~causal).any() and not (nos & ~causal).any())
+    return ok
+
+
+# queue 27 masks: (block whose tokens are scrambled, first block that must not change)
+SCRAMBLE = {"anchor_only": (1, 2), "no_anchor": (0, 1), "no_second": (1, 2)}
+
+
+def mask_check(sel, ids, bounds, masks, tol=1e-2, min_causal=5e-2):
+    """Functional test of the queue 27 masks: scrambling the tokens of a block that a mask hides (same length, so
+    positions are unchanged) must leave the final hidden states at the ends of the blocks that cannot see it unchanged,
+    while under causal attention the same scrambling must change them."""
+    ok = True
+    rng = np.random.default_rng(0)
+    for mask in masks:
+        r, first = SCRAMBLE[mask]
+        ids2 = list(ids)
+        seg = ids2[bounds[r]:bounds[r + 1]]
+        ids2[bounds[r]:bounds[r + 1]] = [seg[i] for i in rng.permutation(len(seg))]
+        rel = {}
+        for m in (mask, "causal"):
+            a = sel.block_end_states(ids, bounds, m)[first:]
+            b = sel.block_end_states(ids2, bounds, m)[first:]
+            rel[m] = float((a - b).abs().max() / a.abs().max())
+        good = rel[mask] < tol and rel["causal"] > min_causal
+        ok &= good
+        print(f"[4] {mask:11s} scramble block {r + 1}: relative change of blocks {first + 1}.. = {rel[mask]:.2e} "
+              f"(must be < {tol:g}); causal {rel['causal']:.2e} (must be > {min_causal:g}) {'ok' if good else 'FAILED'}")
+    return ok
 
 
 def selftest(sel, rows, probs, cands, conditions=CONDITIONS):
@@ -278,7 +341,10 @@ def selftest(sel, rows, probs, cands, conditions=CONDITIONS):
             ok &= d < 3e-2
     p_ok = pattern_ok()
     ok &= p_ok
-    print(f"[3] mask pattern sanity (isolated, bidir, causal): {'ok' if p_ok else 'FAILED'}")
+    print(f"[3] mask pattern sanity (isolated, bidir, causal, queue 27 masks): {'ok' if p_ok else 'FAILED'}")
+    new = [m for m, _ in conditions if m in SCRAMBLE]
+    if new:
+        ok &= mask_check(sel, ids, bounds, sorted(set(new)))
     return ok
 
 
@@ -291,6 +357,8 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--align", choices=("left", "right"), default="left")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--stratum", choices=("one_correct_pair", "both_correct_pair"),
+                    help="only the selection rows of this stratum (default: both)")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--dtype", choices=("bfloat16", "float32"), default="bfloat16")
     ap.add_argument("--conditions", default=",".join(f"{m}:{p}" for m, p in CONDITIONS),
@@ -300,7 +368,8 @@ def main():
     conditions = [tuple(c.split(":")) for c in args.conditions.split(",")]
     if any(m not in MASKS or p not in ("seq", "shared") for m, p in conditions):
         ap.error(f"bad --conditions {args.conditions}")
-    rows = [r for r in load_jsonl(args.manifest) if r["model"] == args.model and r["task"] == "select"]
+    rows = [r for r in load_jsonl(args.manifest) if r["model"] == args.model and r["task"] == "select"
+            and (args.stratum is None or r["stratum"] == args.stratum)]
     if args.limit:
         rows = rows[:args.limit]
     probs = {p["pid"]: p["problem"] for p in json.loads((HERE / "data/problems.json").read_text())}
