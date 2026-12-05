@@ -41,6 +41,12 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--judge", default="", help="local model path that selects instead of --model (direct mode only)")
 ap.add_argument("--problems", help="problem list (default data/problems.json)")
 ap.add_argument("--graded", help="graded candidates (default out/graded_<model>.jsonl)")
+ap.add_argument("--prefill", choices=["A", "A-nospace"], default="A",
+                help="direct readout prefill; A-nospace drops the trailing blank (for tokenizers that merge it with the digit)")
+ap.add_argument("--max_model_len", type=int, default=40960)
+ap.add_argument("--gpu_util", type=float, default=0.92)
+ap.add_argument("--max_num_batched_tokens", type=int, default=32768)
+ap.add_argument("--tp", type=int, default=1, help="tensor-parallel GPUs")
 args = ap.parse_args()
 if args.judge and args.mode != "direct":
     ap.error("--judge is for --mode direct")
@@ -83,8 +89,10 @@ if __name__ == "__main__":
         sets = [s for s in sets if eval(args.filter, {}, {"s": s})]
     cands = {(r["pid"], r["k"]): r["text"]
              for r in load_jsonl(args.graded or os.path.join(here, f"out/graded_{args.model}.jsonl"))}
-    llm = LLM(model=args.judge or MODELS[args.model], max_model_len=40960, gpu_memory_utilization=0.92,
-              enable_prefix_caching=True, max_num_batched_tokens=32768, seed=0, max_logprobs=64)
+    llm = LLM(model=args.judge or MODELS[args.model], max_model_len=args.max_model_len,
+              gpu_memory_utilization=args.gpu_util, enable_prefix_caching=True,
+              max_num_batched_tokens=args.max_num_batched_tokens, seed=0, max_logprobs=64,
+              tensor_parallel_size=args.tp)
     tok = llm.get_tokenizer()
     judge = os.path.basename(os.path.normpath(args.judge)).lower() if args.judge else None
     one_pass = single_token_labels(tok, max(s["N"] for s in sets))
@@ -97,7 +105,7 @@ if __name__ == "__main__":
                 continue
             content, _ = build_user_content(PROBS[s["pid"]]["problem"], [cands[(s["pid"], k)] for k in order], "A")
             prompt = vllm_prompt(tok, build_chat(tok, content, enable_thinking=(args.mode == "think"),
-                                                prefill="" if args.mode == "think" else PREFILL["A"]))
+                                                prefill="" if args.mode == "think" else PREFILL[args.prefill]))
             calls.append(dict(s=s, name=name, order=order, prompt=prompt))
     if args.limit:
         calls = calls[: args.limit]
@@ -200,6 +208,8 @@ if __name__ == "__main__":
             row["gen"] = c["gen"]
         if judge:   # new fields only for other judges, so Qwen3 rows keep their format
             row.update(judge=judge, readout="label tokens" if one_pass else "digits")
+        if args.prefill != "A":
+            row["prefill"] = args.prefill
         rows.append(row)
     dump_jsonl(rows, args.out)
     import collections

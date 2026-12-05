@@ -518,6 +518,47 @@ Add `--judge qwen3-32b=…` and `--e2 qwen3-32b=…` if it ran. Then commit:
 - `gonogo/out/carrier/{carrier_*_direct.jsonl,carrier_result.json,report_carrier.md}`;
 - `gonogo/logs/{queue28,carrier_*}.log`.
 
+## Queue 29: the duel posterior on new judges
+
+Plan and verdict: `gonogo/out/judges/judges_plan.md` (registered fcedee7 before any code or data). The paper's main method, the duel posterior, is run unchanged by judges that took no part in designing it. Each judge's fix and break rates r and d are measured on E1 and used to predict its gain on the two queue-26 pools. Those predictions are pushed before any call on the pools. The verdict line is `JUDGES PASS|FAIL a=… b=… c=…`; no experiment is added afterwards.
+
+Judges are local vLLM in bf16, each with its own chat template, non-thinking, read from the label distribution after the pre-fill:
+- new: Qwen3-32B, gemma-3-12b-it, GLM-4-9B-0414 (`$M/Qwen3-32B`, `$M/gemma-3-12b-it`, `$M/GLM-4-9B-0414`);
+- old: Llama-3.1-8B-Instruct, whose E1 data come from queues 18/19 and whose calibration is frozen in the plan.
+
+Download a missing judge first, with the user's OK (`modelscope download --model Qwen/Qwen3-32B --local_dir Qwen3-32B`, `--model LLM-Research/gemma-3-12b-it --local_dir gemma-3-12b-it`, `--model ZhipuAI/GLM-4-9B-0414 --local_dir GLM-4-9B-0414`, from `$M`). Qwen3-32B runs with `--max_model_len 32768 --gpu_util 0.95 --max_num_batched_tokens 8192` on one 80 GB GPU. With two free GPUs, start the queue with `GPU=0,1 TP32=2` instead.
+
+`e1_run.py` and `e6_run.py` gained `--prefill A|A-nospace`, `--max_model_len`, `--gpu_util`, `--max_num_batched_tokens` and `--tp`, and `e6_run.py` gained `--filter`. The defaults reproduce the earlier runs.
+
+There are two phases. Start each only with the user's go-ahead.
+
+**Phase 1** (`run_queue29a.sh`) takes about 2–3 h. It refuses to start unless the plan is committed, unchanged, and on `origin/main`. It runs `judges_analyze.py selftest`, which must reproduce queue 26's calibration and cells for Qwen3-8B and the plan's Llama table. Then, per new judge:
+1. `judges_analyze.py prompt-check`: tokenizer only, no doubled BOS, the prompt ends in the pre-fill;
+2. a smoke run (8 listwise calls, 16 duels). If the label mass is below 0.9, the smoke is repeated with `--prefill A-nospace`, which is then written to `out/judges/prefill_<tag>.txt`. If that also fails, the judge is dropped (`out/judges/dropped_<tag>.txt`);
+3. the E1 listwise calls (`--orders r`, N ∈ {4, 8}: 789 calls) and the answer duels (1,780), each checked for coverage and label mass only.
+
+A model that fails to load stops the queue. Fix the settings, or drop it by hand with a one-line reason in `out/judges/dropped_<tag>.txt`, then start the queue again; finished files are reused. `ONLY="glm-4-9b"` restricts the calls to some judges. Finally `judges_analyze.py calibrate` runs for every kept judge (including Llama) and `judges_analyze.py predict` writes `out/judges/predictions.{json,md}` with J1. The phase ends with `QUEUE29A_DONE`.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q29a "bash $Q/run_queue29a.sh >>$Q/logs/queue29a.log 2>&1"
+```
+
+Then commit and push from the local clone, after checking md5s over the tunnel:
+- `gonogo/out/judges/{calibration_*.json,predictions.json,predictions.md}`, any `prefill_*.txt` and `dropped_*.txt`;
+- `gonogo/out/judges/e1_{direct,duels}_*.jsonl` and `gonogo/logs/{queue29a,judges_*}.log`.
+
+Then reset the server checkout onto that commit (mixed).
+
+**Phase 2** (`run_queue29b.sh`) takes about 5–8 h, most of it Qwen3-32B. It refuses to start unless the predictions, the calibrations and the prefill/dropped files are committed, unchanged, and on `origin/main`. For every kept judge it runs a smoke run, then the 1,440 listwise calls and 3,710 duels on `out/oos/sets_qwen3-8b.jsonl`. Finally `judges_analyze.py analyze` writes `out/judges/report_judges.md`, `judges_results.json` and the verdict line, and the phase ends with `QUEUE29B_DONE`. Do not analyse the outputs by hand before the registered analysis has run.
+
+```bash
+Q=/data/home/202412012250/supreme-octo-succotash/gonogo
+tmux new-session -d -s attention_q29b "bash $Q/run_queue29b.sh >>$Q/logs/queue29b.log 2>&1"
+```
+
+Commit `gonogo/out/judges/{report_judges.md,judges_results.json,oos_direct_*.jsonl,oos_duels_*.jsonl}` and `gonogo/logs/{queue29b,judges_*}.log`.
+
 ## Sync new results
 
 In the GPU Git working copy, review, commit, and push the completed outputs. Raw results can take several minutes to push.

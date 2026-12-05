@@ -91,6 +91,7 @@ def build_user_content(problem, cands, mode):
 # Non-thinking Qwen3 ignores "reply with only ..." and starts an analysis, so the
 # direct-answer conditions pre-fill the start of the assistant turn.
 PREFILL = {"A": "The best solution is Solution ",
+           "A-nospace": "The best solution is Solution",   # queue 29: for tokenizers that merge the blank with the digit
            "B": "The final answer is $\\boxed{",
            "C": "The final answer is $\\boxed{"}
 

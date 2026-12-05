@@ -68,6 +68,12 @@ def main():
     ap.add_argument("--judge", help="local model path that selects (default: the --model weights)")
     ap.add_argument("--problems", help="problem list (default data/problems.json)")
     ap.add_argument("--graded", help="graded candidates (default out/graded_<model>.jsonl)")
+    ap.add_argument("--filter", default="", help="python expr on set s, as in e1_run.py")
+    ap.add_argument("--prefill", choices=["A", "A-nospace"], default="A", help="as in e1_run.py")
+    ap.add_argument("--max_model_len", type=int, default=40960)
+    ap.add_argument("--gpu_util", type=float, default=0.92)
+    ap.add_argument("--max_num_batched_tokens", type=int, default=32768)
+    ap.add_argument("--tp", type=int, default=1, help="tensor-parallel GPUs")
     args = ap.parse_args()
     sets = load_jsonl(args.sets or os.path.join(HERE, f"out/e1_sets_{args.model}.jsonl"))
     problems = {p["pid"]: p["problem"] for p in json.load(open(args.problems or os.path.join(HERE, "data/problems.json"),
@@ -76,6 +82,8 @@ def main():
              for r in load_jsonl(args.graded or os.path.join(HERE, f"out/graded_{args.model}.jsonl"))}
     if args.n:
         sets = [s for s in sets if s["N"] == args.n]
+    if args.filter:
+        sets = [s for s in sets if eval(args.filter, {}, {"s": s})]
     calls = duel_calls(sets, problems, cands, args.all_candidates)
     if args.limit:
         calls = calls[:args.limit]
@@ -90,11 +98,12 @@ def main():
 
     from vllm import LLM
     from label_readout import score
-    llm = LLM(model=args.judge or MODELS[args.model], max_model_len=40960, gpu_memory_utilization=0.92,
-              enable_prefix_caching=True, max_num_batched_tokens=32768, seed=0)
+    llm = LLM(model=args.judge or MODELS[args.model], max_model_len=args.max_model_len,
+              gpu_memory_utilization=args.gpu_util, enable_prefix_caching=True,
+              max_num_batched_tokens=args.max_num_batched_tokens, seed=0, tensor_parallel_size=args.tp)
     tok = llm.get_tokenizer()
     t0 = time.time()
-    prefixes = [vllm_prompt(tok, build_chat(tok, c["content"], enable_thinking=False, prefill=PREFILL["A"])) for c in calls]
+    prefixes = [vllm_prompt(tok, build_chat(tok, c["content"], enable_thinking=False, prefill=PREFILL[args.prefill])) for c in calls]
     res = score(llm, prefixes, [2] * len(calls), args.chunk,
                 log=lambda m: print(f"{m} {time.time() - t0:.0f}s", flush=True))
     rows = []
@@ -103,6 +112,8 @@ def main():
         row.update(model=args.model, mode="direct", p=[round(x, 6) for x in p], p_mass=round(mass, 4), n_prompt=n_prompt)
         if args.judge:
             row["judge"] = Path(args.judge).name.lower()
+        if args.prefill != "A":
+            row["prefill"] = args.prefill
         rows.append(row)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     dump_jsonl(rows, out_path)
