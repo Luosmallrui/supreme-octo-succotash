@@ -562,7 +562,8 @@ def check(args):
 def prompt_check(args):
     """Render one E1 listwise prompt and one duel prompt the way e1_run.py / e6_run.py do for this judge and check
     that the special tokens the tokenizer adds (as vLLM does for a text prompt) do not double the template's own,
-    and that the prompt ends in the prefill."""
+    that the prompt ends in the prefill, and that it reads as the template's own rendering of a reply that starts
+    with the prefill (GLM-4-0414 puts a newline after '<|assistant|>')."""
     from transformers import AutoTokenizer
     from common import PREFILL, build_chat, build_user_content, vllm_prompt
     from e6_run import duel_calls
@@ -575,16 +576,23 @@ def prompt_check(args):
     duel = duel_calls([s], problems, cands)[0]["content"]
     ok = True
     for name, content in (("listwise", listwise), ("duel", duel)):
-        prompt = vllm_prompt(tok, build_chat(tok, content, enable_thinking=False, prefill=PREFILL[args.prefill]))
+        text = build_chat(tok, content, enable_thinking=False, prefill=PREFILL[args.prefill])
+        prompt = vllm_prompt(tok, text)
         with_sp = tok(prompt).input_ids
         without = tok(prompt, add_special_tokens=False).input_ids
         added = len(with_sp) - len(without)
         doubled = added > 0 and with_sp[:added] == without[:added]
         ends = prompt.endswith(PREFILL[args.prefill])
-        print(f"{name}: {len(with_sp)} tokens, {added} added by the tokenizer, doubled={doubled}, ends in prefill={ends}")
+        # the prompt must read as the template renders a reply that starts with the prefill (some templates trim it)
+        ref = tok.apply_chat_template([{"role": "user", "content": content},
+                                       {"role": "assistant", "content": PREFILL[args.prefill]}],
+                                      tokenize=False, enable_thinking=False)
+        as_reply = ref.startswith(text.rstrip(" "))
+        print(f"{name}: {len(with_sp)} tokens, {added} added by the tokenizer, doubled={doubled}, "
+              f"ends in prefill={ends}, reads as the template's reply={as_reply}")
         print(f"  head {tok.convert_ids_to_tokens(with_sp[:8])}")
         print(f"  tail {tok.convert_ids_to_tokens(with_sp[-8:])}")
-        ok = ok and not doubled and ends
+        ok = ok and not doubled and ends and as_reply
     if not ok:
         raise SystemExit(f"prompt check failed for {args.model_dir}")
 

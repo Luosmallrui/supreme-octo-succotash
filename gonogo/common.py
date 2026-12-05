@@ -96,11 +96,39 @@ PREFILL = {"A": "The best solution is Solution ",
            "C": "The final answer is $\\boxed{"}
 
 
+_REPLY_SEP = {}
+
+
+def reply_separator(tok, enable_thinking=False):
+    """What the chat template writes between its generation prompt and the text of the assistant's reply, so that a
+    prefilled reply reads as the template renders one. Empty for Qwen3, Llama and Gemma, whose generation prompts end
+    where the reply starts; "\\n" for GLM-4-0414, which renders a reply as '<|assistant|>\\n' + text while its
+    generation prompt stops at '<|assistant|>' (queue 29). Only whitespace is taken: a template that renders a past
+    reply some other way leaves the prompt as it was."""
+    key = (getattr(tok, "name_or_path", ""), str(getattr(tok, "chat_template", "")), enable_thinking)
+    if key not in _REPLY_SEP:
+        sep = ""
+        try:
+            msgs = [{"role": "user", "content": "Hi"}]
+            gen = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
+                                          enable_thinking=enable_thinking)
+            full = tok.apply_chat_template(msgs + [{"role": "assistant", "content": "PREFILLMARK"}], tokenize=False,
+                                           enable_thinking=enable_thinking)
+            i = full.find("PREFILLMARK")
+            if full.startswith(gen) and i >= len(gen) and not full[len(gen):i].strip():
+                sep = full[len(gen):i]
+        except Exception:
+            pass
+        _REPLY_SEP[key] = sep
+    return _REPLY_SEP[key]
+
+
 def build_chat(tok, user_content, enable_thinking=False, prefill=""):
-    return tok.apply_chat_template(
+    text = tok.apply_chat_template(
         [{"role": "user", "content": user_content}],
         tokenize=False, add_generation_prompt=True, enable_thinking=enable_thinking,
-    ) + prefill
+    )
+    return text + reply_separator(tok, enable_thinking) + prefill if prefill else text
 
 
 def vllm_prompt(tok, text):
